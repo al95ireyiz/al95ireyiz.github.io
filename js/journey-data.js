@@ -54,6 +54,7 @@ const NODES = [
     title: "ADA University",
     text: [
       "I applied to ADA University after school and was accepted with my NOI silver medal.",
+      "I'm now an ICPC semifinals participant at ADA University.",
     ],
   },
   {

@@ -2,13 +2,33 @@
    journey.css — styles only for journey.html (side-scrolling run through milestones)
    ========================================================================== */
 
-/* The game area: one full screen below the nav bar */
-.stage {
-  position: relative;
+/* The heading strip and the game together fill exactly one screen below the nav bar,
+   so the game is fully visible without scrolling */
+.game-screen {
+  display: flex;
+  flex-direction: column;
   height: calc(100vh - 60px);
   height: calc(100svh - 60px);
+  min-height: 420px;
+}
+.game-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem 1.5rem;
+  flex-wrap: wrap;
+  padding-top: 0.9rem;
+  padding-bottom: 0.8rem;
+}
+.game-head h1 { font-size: 1.6rem; margin: 0; }
+.game-head p { margin: 0; font-size: 0.95rem; color: var(--ink-soft); flex: 1 1 20rem; min-width: 0; }
+.tour { flex: 1; min-height: 0; }
+
+.stage {
+  position: relative;
+  height: 100%;
   overflow: hidden;
   background: var(--surface);
+  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   --ground: 72px;                    /* height of the track strip */
   --bot: 110px;                      /* robot height */
@@ -288,6 +308,9 @@
 
 @media (max-width: 759px) {
   .stage { --ground: 60px; --bot: 84px; }
+  .game-head { padding-top: 0.6rem; padding-bottom: 0.6rem; }
+  .game-head h1 { font-size: 1.25rem; }
+  .game-head p { display: none; }                   /* keyboard instructions: not for phones */
   .panel {
     grid-template-columns: 1fr;
     grid-template-rows: auto 1fr;
