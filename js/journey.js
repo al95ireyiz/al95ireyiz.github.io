@@ -84,7 +84,7 @@
   });
 
   // ---- Layout and the movement graph -------------------------------------------------
-  let W, H, G, V, padKey, padAt, miniDot;
+  let W, H, G, CW, V, padKey, padAt, miniDot;   // CW: width of one milestone's cell
   const key = (p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`;
 
   function layout() {
@@ -93,8 +93,10 @@
     const narrow = W < 760;
     G = narrow ? 60 : 72;                      // ground strip at the bottom of each cell
 
-    const pad = (id) => ({ x: colOf[id] * W + W / 2, y: rowOf[id] * H + H - G });
-    const ladderX = (id) => colOf[id] * W + (narrow ? 14 : W / 2);
+    // on wide screens a cell is only as wide as its content needs, so roads stay short
+    CW = narrow ? W : Math.min(W, 1120);
+    const pad = (id) => ({ x: colOf[id] * CW + CW / 2, y: rowOf[id] * H + H - G });
+    const ladderX = (id) => colOf[id] * CW + (narrow ? 14 : CW / 2);
 
     // route of an edge, parent -> child: along the parent's ground, then down a ladder
     const routes = {};
@@ -104,16 +106,16 @@
       routes[a + ">" + b] = pts.filter((p, i) => i === 0 || p.x !== pts[i - 1].x || p.y !== pts[i - 1].y);
     });
 
-    stage.style.setProperty("--cell-w", `${W}px`);
-    world.style.width = `${COLS * W}px`;
+    stage.style.setProperty("--cell-w", `${CW}px`);
+    world.style.width = `${COLS * CW}px`;
     world.style.height = `${ys.length * H}px`;
-    routesSvg.setAttribute("width", COLS * W);
+    routesSvg.setAttribute("width", COLS * CW);
     routesSvg.setAttribute("height", ys.length * H);
     NODES.forEach((n) => {
       const s = panels[n.id].style;
-      s.left = `${colOf[n.id] * W}px`;
+      s.left = `${colOf[n.id] * CW}px`;
       s.top = `${rowOf[n.id] * H}px`;
-      s.width = `${W}px`;
+      s.width = `${CW}px`;
       s.height = `${H}px`;
       const P = pad(n.id);
       pads[n.id].style.left = `${P.x}px`;
@@ -190,9 +192,9 @@
     mini.innerHTML =
       EDGES.map(([a, b]) => {
         const pts = routes[a + ">" + b];
-        return `<polyline data-a="${a}" data-b="${b}" points="${pts.map((p) => `${p.x / W},${p.y / H}`).join(" ")}"/>`;
+        return `<polyline data-a="${a}" data-b="${b}" points="${pts.map((p) => `${p.x / CW},${p.y / H}`).join(" ")}"/>`;
       }).join("") +
-      NODES.map((n) => { const P = pad(n.id); return `<circle data-id="${n.id}" cx="${P.x / W}" cy="${P.y / H}" r="0.16"/>`; }).join("") +
+      NODES.map((n) => { const P = pad(n.id); return `<circle data-id="${n.id}" cx="${P.x / CW}" cy="${P.y / H}" r="0.16"/>`; }).join("") +
       `<circle class="me" r="0.22"/>`;
     miniDot = mini.querySelector(".me");
     mini.style.aspectRatio = `${COLS + 0.3} / ${ys.length + 0.2}`;
@@ -249,7 +251,22 @@
     return r.top < innerHeight * 0.6 && r.bottom > innerHeight * 0.4;
   }
 
+  // jump: just for fun, it doesn't change where the robot is on the graph
+  function jump() {
+    if (runner.classList.contains("is-jumping")) return;
+    runner.classList.add("is-jumping");
+  }
+  runner.addEventListener("animationend", (e) => {
+    if (e.target === runner) runner.classList.remove("is-jumping");
+  });
+
   addEventListener("keydown", (e) => {
+    if (e.key === " " && !e.ctrlKey && !e.metaKey && stageInView()
+        && !(e.target.closest && e.target.closest("input, textarea, select, button, a, [contenteditable]"))) {
+      e.preventDefault();                        // space jumps instead of scrolling the page
+      jump();
+      return;
+    }
     const k = e.key.toLowerCase();
     if (!(k in KEYS) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
@@ -262,6 +279,10 @@
   addEventListener("blur", () => { held = []; });
 
   document.querySelectorAll("#dpad button").forEach((btn) => {
+    if (btn.dataset.dir === "J") {
+      btn.addEventListener("pointerdown", (e) => { e.preventDefault(); jump(); });
+      return;
+    }
     const k = "pad-" + btn.dataset.dir;
     const release = () => { held = held.filter((h) => h !== k); };
     btn.addEventListener("pointerdown", (e) => {
@@ -312,7 +333,7 @@
 
   // ---- Movement -----------------------------------------------------------------------
   function move(dt) {
-    const run = Math.max(480, W * 0.75), climb = Math.max(360, H * 0.7);
+    const run = Math.max(650, CW * 1.05), climb = Math.max(480, H * 0.95);
     let time = dt;
     for (let guard = 0; guard < 12 && time > 1e-4; guard++) {
       const want = wantDir();
@@ -397,11 +418,11 @@
     }
     world.style.transform = `translate(${-cam.x}px, ${-cam.y}px)`;
     far.style.backgroundPosition = `${-cam.x * 0.25}px ${-cam.y * 0.25}px`;
-    miniDot.setAttribute("cx", P.x / W);
+    miniDot.setAttribute("cx", P.x / CW);
     miniDot.setAttribute("cy", P.y / H);
 
     // the milestone whose screen the robot is in
-    const cell = nodeAt[Math.floor((P.y + G / 2) / H) + "," + Math.floor(P.x / W)] || null;
+    const cell = nodeAt[Math.floor((P.y + G / 2) / H) + "," + Math.floor(P.x / CW)] || null;
     if (cell !== currentCell) {
       currentCell = cell;
       order.forEach((id) => {

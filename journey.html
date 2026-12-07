@@ -20,8 +20,8 @@
       <h1>My journey</h1>
       <p>
         My path so far, drawn as a graph where every milestone fills the screen. Steer the
-        little robot along the edges with W A S D or the arrow keys (or the buttons on screen)
-        and find all ten milestones. The map in the corner shows where you are. Click a
+        little robot along the edges with W A S D or the arrow keys (or the buttons on screen),
+        jump with Space, and find all ten milestones. The map in the corner shows where you are. Click a
         numbered pad and the robot walks there on its own.
       </p>
     </section>
@@ -51,12 +51,13 @@
           </svg>
         </div>
         <p class="counter" id="counter" aria-live="polite"></p>
-        <p class="hint" id="hint">Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys</p>
+        <p class="hint" id="hint">Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys, jump with <kbd>Space</kbd></p>
         <div class="dpad" id="dpad">
           <button type="button" data-dir="U" aria-label="Move up">↑</button>
           <button type="button" data-dir="L" aria-label="Move left">←</button>
           <button type="button" data-dir="D" aria-label="Move down">↓</button>
           <button type="button" data-dir="R" aria-label="Move right">→</button>
+          <button type="button" data-dir="J" class="dpad__jump" aria-label="Jump">Jump</button>
         </div>
         <svg class="overview" id="overview" aria-hidden="true"></svg>
       </div>

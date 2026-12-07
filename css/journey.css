@@ -201,6 +201,21 @@
 @keyframes bob { to { transform: translateY(-4px) rotate(4deg); } }
 @keyframes idle { 50% { transform: translateY(-1.5px); } }
 
+/* Jump: a hop with arms up and legs tucked (after the run rules so it wins) */
+.runner.is-jumping { animation: jump 0.6s linear; }
+.runner.is-jumping .leg, .runner.is-jumping .arm, .runner.is-jumping .bot { animation: none; }
+.runner.is-jumping .arm-a { transform: rotate(155deg); }
+.runner.is-jumping .arm-b { transform: rotate(-155deg); }
+.runner.is-jumping .leg-a { transform: rotate(-28deg); }
+.runner.is-jumping .leg-b { transform: rotate(28deg); }
+@keyframes jump {
+  0%   { transform: none; animation-timing-function: cubic-bezier(0.2, 0.75, 0.4, 1); }
+  45%  { transform: translateY(-90px); animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.25); }
+  88%  { transform: translateY(0) scale(1.08, 0.9); }
+  100% { transform: none; }
+}
+.runner { transform-origin: 50% 100%; }
+
 /* Counter, hint and on-screen controls */
 .counter, .hint {
   position: absolute;
@@ -263,6 +278,7 @@
 .dpad [data-dir="L"] { grid-column: 1; grid-row: 2; }
 .dpad [data-dir="D"] { grid-column: 2; grid-row: 2; }
 .dpad [data-dir="R"] { grid-column: 3; grid-row: 2; }
+.dpad [data-dir="J"] { grid-column: 3; grid-row: 1; font-size: 0.72rem; font-weight: 600; }
 
 @media (prefers-color-scheme: dark) {
   .far { background-image: radial-gradient(circle, rgb(255 255 255 / 0.07) 1.5px, transparent 1.6px); }
@@ -347,7 +363,7 @@
 .panel:not(.is-current) .art * { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .art *, .runner * { animation: none !important; }
+  .art *, .runner, .runner * { animation: none !important; }
   .st-tick { opacity: 1; }
   .st-wa { opacity: 0; }
 }
