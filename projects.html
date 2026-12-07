@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projects | Ali Suleymanzade</title>
+  <meta name="description" content="Projects by Ali Suleymanzade for SITE 1101 and beyond.">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-head container">
+      <h1>Projects</h1>
+      <p>Things I've built during SITE 1101 and on my own.</p>
+    </section>
+
+    <section class="section container projects">
+      <!--
+        Each project = one <article class="project">.
+        Put images in assets/images/projects/ using lowercase names, e.g. project1-main.jpg
+      -->
+
+      <!-- PROJECT 1 -->
+      <article class="project" id="project-1">
+        <div class="project__media">
+          <img src="assets/images/project-placeholder.svg" alt="Screenshot of Project 1" loading="lazy">
+        </div>
+        <div class="project__body">
+          <span class="tag">Project 1</span>
+          <h2 class="todo">[Project 1 title]</h2>
+          <p class="todo">[What was the task? What did YOU do? What tools did you use? What did you learn or find hard?]</p>
+          <ul>
+            <li class="todo">[Key point / result]</li>
+            <li class="todo">[Key point / result]</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- PROJECT 2: HOUR OF CODE -->
+      <article class="project" id="project-2">
+        <div class="project__media">
+          <img src="assets/images/project-placeholder.svg" alt="Hour of Code screenshot" loading="lazy">
+        </div>
+        <div class="project__body">
+          <span class="tag">Project 2</span>
+          <h2>Hour of Code</h2>
+          <p class="todo">[Which activity did you choose? Who did you teach or code with? How did it go?]</p>
+          <ul>
+            <li class="todo">[Key point / result]</li>
+            <li class="todo">[Certificate or link, if you have one]</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- PROJECT 3: ROBOTICS -->
+      <article class="project" id="project-3">
+        <div class="project__media">
+          <img src="assets/images/project-placeholder.svg" alt="Robotics project photo" loading="lazy">
+        </div>
+        <div class="project__body">
+          <span class="tag">Project 3</span>
+          <h2>Robotics</h2>
+          <p class="todo">[What robot / kit? What was it supposed to do? What was your role in the team? What broke, and how did you fix it?]</p>
+          <ul>
+            <li class="todo">[Key point / result]</li>
+            <li class="todo">[Video link, if you have one]</li>
+          </ul>
+          <!-- Optional: more photos
+          <div class="gallery">
+            <img src="assets/images/projects/robot-1.jpg" alt="...">
+            <img src="assets/images/projects/robot-2.jpg" alt="...">
+          </div>
+          -->
+        </div>
+      </article>
+
+      <!-- PROJECT 4: THIS WEBSITE -->
+      <article class="project" id="project-4">
+        <div class="project__media">
+          <img src="assets/images/project-placeholder.svg" alt="Screenshot of this portfolio website" loading="lazy">
+        </div>
+        <div class="project__body">
+          <span class="tag">Project 4</span>
+          <h2>This portfolio</h2>
+          <p>
+            My personal site for SITE 1101, built with an AI coding agent and tracked with git.
+            The About page can also be played as a programming contest, with a judge, verdicts
+            and a rating graph.
+          </p>
+          <ul>
+            <li>HTML, CSS and vanilla JavaScript. No frameworks.</li>
+            <li>Hosted on GitHub Pages</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+
+    <section class="page-head container">
+      <p class="eyebrow">Outside the course</p>
+      <h2>Personal projects</h2>
+    </section>
+
+    <section class="section container projects" style="padding-top:1rem">
+      <!-- ONLINE JUDGE -->
+      <article class="project" id="online-judge">
+        <div class="project__media">
+          <img src="assets/images/project-placeholder.svg" alt="Online judge project" loading="lazy">
+        </div>
+        <div class="project__body">
+          <span class="tag">In progress</span>
+          <h2>An online judge for Azerbaijan</h2>
+          <p>
+            A programming judge in the spirit of eolymp and USACO: problems and automatic testing of
+            submissions. The goal is higher quality problems and statements than
+            what students here have now. I plan to apply for funding so that anyone can use it for free.
+          </p>
+          <ul>
+            <li>For olympiad students in Azerbaijan</li>
+            <li>Free for everyone</li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- PACKET COMPRESSION -->
+      <article class="project" id="packet-compression">
+        <div class="project__media">
+          <img src="assets/images/project-placeholder.svg" alt="Home server packet compression project" loading="lazy">
+        </div>
+        <div class="project__body">
+          <span class="tag">Networking</span>
+          <h2>Mobile data saver via a home server</h2>
+          <p>
+            My phone's traffic goes through a server at home, which compresses the packets before
+            they reach the phone. Less data crosses the mobile network, so my data plan lasts longer.
+          </p>
+          <!-- TODO(Ali): add the tools you used (VPN/proxy, compression method) and how much data it saves -->
+          <ul>
+            <li class="todo">[What it runs on, and how much data it saves]</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/layout.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
