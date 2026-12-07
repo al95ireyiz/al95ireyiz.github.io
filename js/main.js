@@ -103,6 +103,23 @@ if (location.protocol === "file:") {
   new MutationObserver(() => fixLinks(document)).observe(document.body, { childList: true, subtree: true });
 }
 
+// Email addresses are not written in the pages, so spam bots can't collect them.
+// "Show email" puts the address together when someone clicks it (or prints the page).
+function revealEmail(a) {
+  const address = `${a.dataset.user}@${a.dataset.domain}`;
+  const subject = a.dataset.subject ? `?subject=${encodeURIComponent(a.dataset.subject)}` : "";
+  a.href = `mailto:${address}${subject}`;
+  a.textContent = address;
+  a.classList.add("is-shown");
+}
+document.addEventListener("click", (e) => {
+  const a = e.target.closest && e.target.closest("a.email:not(.is-shown)");
+  if (!a) return;
+  e.preventDefault();          // the first click shows it; the next one opens the email app
+  revealEmail(a);
+});
+window.addEventListener("beforeprint", () => document.querySelectorAll("a.email:not(.is-shown)").forEach(revealEmail));
+
 // Footer year
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();

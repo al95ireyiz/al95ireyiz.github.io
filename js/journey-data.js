@@ -70,7 +70,7 @@ const NODES = [
     when: "Since 28 July 2026",
     text: [
       "I teach an informatics olympiad camp, Həll Saatı, of about 20 students. See the <a href=\"https://hellsaati.github.io/\" target=\"_blank\" rel=\"noopener\">camp website</a> and the <a href=\"https://www.youtube.com/playlist?list=PLqUiUWvHaN-CWHsHxtA0-_nAGkhUi3Xc2\" target=\"_blank\" rel=\"noopener\">lesson videos on YouTube</a>.",
-      "I'm also coaching more than 10 students privately for the NOI. For private coaching, email me at <a href=\"mailto:alisuleymanzade56@gmail.com?subject=Private%20NOI%20coaching\">alisuleymanzade56@gmail.com</a>.",
+      "I'm also coaching more than 10 students privately for the NOI. For private coaching, email me at <a class=\"email\" href=\"#\" data-user=\"alisuleymanzade56\" data-domain=\"gmail.com\" data-subject=\"Private NOI coaching\">Show email</a>.",
     ],
   },
   {
