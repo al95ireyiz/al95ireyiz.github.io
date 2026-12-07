@@ -10,8 +10,8 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 
 | Page | File | What's on it |
 |------|------|--------------|
-| Home | `home/` | Profile photo and a short intro |
-| About | `about/` | Education, activities, skills |
+| Home | `home/` | Profile photo, short intro, live contest ratings and skills |
+| About | `about/` | My story, ICPC certificates, ratings, olympiads, teaching, education |
 | Projects | `projects/` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
 | Journey | `journey/` | Steer a robot with W A S D through the graph of my milestones, one full screen each: an interactive resume (bonus) |
 | Résumé | `resume/` | A one-page résumé with a Print / Save as PDF button |
