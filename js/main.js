@@ -58,6 +58,25 @@ document.addEventListener("contextmenu", (e) => {
   if (e.target.closest && e.target.closest("img, svg.art, .hero__frame, .video")) e.preventDefault();
 });
 
+// Lightbox: links marked data-lightbox open their picture on top of the page
+const lightboxLinks = document.querySelectorAll("a[data-lightbox]");
+if (lightboxLinks.length && window.HTMLDialogElement) {
+  const box = document.createElement("dialog");
+  box.className = "lightbox";
+  box.innerHTML = '<button class="lightbox__close" type="button" aria-label="Close">&times;</button><img alt="">';
+  document.body.appendChild(box);
+  const boxImg = box.querySelector("img");
+  boxImg.setAttribute("draggable", "false");
+  lightboxLinks.forEach((a) => a.addEventListener("click", (e) => {
+    e.preventDefault();
+    const img = a.querySelector("img");
+    boxImg.src = a.href;
+    boxImg.alt = img ? img.alt : "";
+    box.showModal();
+  }));
+  box.addEventListener("click", () => box.close());   // click anywhere (or Esc) to close
+}
+
 // Footer year
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();
