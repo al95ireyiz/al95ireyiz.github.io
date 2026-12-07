@@ -70,7 +70,7 @@ const NODES = [
     when: "Since 28 July 2026",
     text: [
       "I teach an informatics olympiad camp of about 20 students.",
-      "I'm also starting to coach a school student who reached the NOI semifinals last year.",
+      "I'm also coaching more than 10 students privately for the NOI.",
     ],
   },
   {
