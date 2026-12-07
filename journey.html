@@ -21,7 +21,7 @@
       <h1>My journey</h1>
       <p>
         My path as a graph, one milestone per screen. Steer the robot with W A S D or the arrow
-        keys, jump with Space, and find them all. Click a numbered pad to walk there.
+        keys, jump with Space, find every milestone and collect the AC coins. Click a numbered pad to walk there, or press Show me around.
       </p>
     </section>
 
@@ -49,7 +49,15 @@
             </g>
           </svg>
         </div>
-        <p class="counter" id="counter" aria-live="polite"></p>
+        <div class="status">
+          <p class="counter" id="counter" aria-live="polite"></p>
+          <p class="counter score" id="score" title="AC coins collected"></p>
+        </div>
+        <div class="tools">
+          <button type="button" id="tour-btn" aria-pressed="false" aria-label="Show me around"></button>
+          <button type="button" id="sound-btn" aria-pressed="false" aria-label="Sound"></button>
+          <button type="button" id="reset-btn" aria-label="Start over"><span class="t-long">Start over</span><span class="t-short" aria-hidden="true">↺</span></button>
+        </div>
         <p class="hint" id="hint">Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys, jump with <kbd>Space</kbd></p>
         <div class="dpad" id="dpad">
           <button type="button" data-dir="U" aria-label="Move up">↑</button>

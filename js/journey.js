@@ -18,6 +18,10 @@
   const runner = $("runner");
   const counter = $("counter");
   const hint = $("hint");
+  const score = $("score");
+  const tourBtn = $("tour-btn");
+  const soundBtn = $("sound-btn");
+  const HINT = hint.innerHTML;
   const mini = $("overview");
 
   const NS = "http://www.w3.org/2000/svg";
@@ -71,7 +75,7 @@
     b.className = "pad";
     b.setAttribute("aria-label", `Walk to milestone ${k + 1}: ${n.title}`);
     b.innerHTML = `<span>${k + 1}</span>`;
-    b.addEventListener("click", () => walkTo(n.id));
+    b.addEventListener("click", () => { stopTour(); walkTo(n.id); });
     world.appendChild(b);
     pads[n.id] = b;
   });
@@ -82,6 +86,32 @@
     routesSvg.appendChild(g);
     return { a, b, g };
   });
+
+  // one AC coin on every road
+  const coins = EDGES.map(([a, b]) => {
+    const el = document.createElement("div");
+    el.className = "coin";
+    el.setAttribute("aria-hidden", "true");
+    el.textContent = "AC";
+    world.appendChild(el);
+    return { id: a + ">" + b, el, x: 0, y: 0 };
+  });
+
+  // the point a fraction f of the way along a polyline
+  function pointAlong(pts, f) {
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+    let d = total * f;
+    for (let i = 1; i < pts.length; i++) {
+      const len = Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+      if (d <= len) {
+        const t = len ? d / len : 0;
+        return { x: pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t, y: pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t };
+      }
+      d -= len;
+    }
+    return pts[pts.length - 1];
+  }
 
   // ---- Layout and the movement graph -------------------------------------------------
   let W, H, G, CW, V, padKey, padAt, miniDot;   // CW: width of one milestone's cell
@@ -104,6 +134,14 @@
       const P0 = pad(a), P1 = pad(b), lx = ladderX(b);
       const pts = [P0, { x: lx, y: P0.y }, { x: lx, y: P1.y }, P1];
       routes[a + ">" + b] = pts.filter((p, i) => i === 0 || p.x !== pts[i - 1].x || p.y !== pts[i - 1].y);
+    });
+
+    coins.forEach((c) => {
+      const P = pointAlong(routes[c.id], 0.5);
+      c.x = P.x;
+      c.y = P.y;
+      c.el.style.left = `${P.x}px`;
+      c.el.style.top = `${P.y}px`;
     });
 
     stage.style.setProperty("--cell-w", `${CW}px`);
@@ -227,6 +265,64 @@
   // ---- Robot state: standing on vertex a (b null), or d pixels along link a -> b ------
   let S, lastPad = order[0], cam = null, auto = null;
   const visited = new Set();
+  const collected = new Set();
+  let muted = true;
+  let tour = null;                               // "Show me around": { i, waitUntil }
+
+  // buttons show full text, or a single symbol on phones
+  function label(btn, long, short) {
+    btn.innerHTML = `<span class="t-long">${long}</span><span class="t-short" aria-hidden="true">${short}</span>`;
+    btn.setAttribute("aria-label", long);
+  }
+  label(tourBtn, "Show me around", "▶");
+
+  // ---- Saved progress (stays when you come back) ----------------------------------
+  const STORE = "journey-progress-v1";
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify({ visited: [...visited], coins: [...collected], lastPad, muted }));
+    } catch (e) { /* private mode or storage off: just don't save */ }
+  }
+  function load() {
+    try { return JSON.parse(localStorage.getItem(STORE)); } catch (e) { return null; }
+  }
+
+  // ---- Sound effects, made on the fly with the Web Audio API (off by default) --------
+  let audio = null;
+  function tone(freq, start, dur, type, vol, slideTo) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    const t0 = audio.currentTime + start;
+    o.type = type;
+    o.frequency.setValueAtTime(freq, t0);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(audio.destination);
+    o.start(t0);
+    o.stop(t0 + dur + 0.02);
+  }
+  const SOUNDS = {
+    jump: () => tone(320, 0, 0.18, "square", 0.03, 720),
+    coin: () => { tone(988, 0, 0.08, "square", 0.03); tone(1319, 0.08, 0.22, "square", 0.03); },
+    found: () => { tone(523, 0, 0.14, "triangle", 0.09); tone(784, 0.13, 0.3, "triangle", 0.09); },
+    finish: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, i * 0.12, 0.3, "triangle", 0.09)),
+  };
+  function play(name) {
+    if (muted) return;
+    try {
+      audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+      if (audio.state === "suspended") audio.resume();
+      SOUNDS[name]();
+    } catch (e) { /* no audio support */ }
+  }
+  function setMuted(m) {
+    muted = m;
+    label(soundBtn, m ? "Sound: off" : "Sound: on", m ? "🔇" : "🔊");
+    soundBtn.setAttribute("aria-pressed", String(!m));
+    save();
+  }
+  soundBtn.addEventListener("click", () => { setMuted(!muted); play("coin"); });
 
   function robotPos() {
     if (!S.b) return { x: V[S.a].x, y: V[S.a].y };
@@ -255,6 +351,7 @@
   function jump() {
     if (runner.classList.contains("is-jumping")) return;
     runner.classList.add("is-jumping");
+    play("jump");
   }
   runner.addEventListener("animationend", (e) => {
     if (e.target === runner) runner.classList.remove("is-jumping");
@@ -273,6 +370,7 @@
     if (!stageInView()) return;
     e.preventDefault();                          // arrow keys move the robot, not the page
     auto = null;
+    stopTour();
     if (!held.includes(k)) held.push(k);
   });
   addEventListener("keyup", (e) => { const k = e.key.toLowerCase(); held = held.filter((h) => h !== k); });
@@ -289,6 +387,7 @@
       e.preventDefault();
       btn.setPointerCapture(e.pointerId);
       auto = null;
+      stopTour();
       if (!held.includes(k)) held.push(k);
     });
     btn.addEventListener("pointerup", release);
@@ -372,21 +471,101 @@
     }
   }
 
-  function arrive(id) {
-    lastPad = id;
-    if (visited.has(id)) return;
-    visited.add(id);
-    pads[id].classList.add("is-visited");
+  // show the found milestones, walked roads and score
+  function refreshUI() {
+    order.forEach((id) => pads[id].classList.toggle("is-visited", visited.has(id)));
     edgeEls.forEach((e) => e.g.classList.toggle("is-done", visited.has(e.a) && visited.has(e.b)));
     mini.querySelectorAll("polyline").forEach((l) =>
       l.classList.toggle("is-done", visited.has(l.dataset.a) && visited.has(l.dataset.b)));
-    mini.querySelector(`circle[data-id="${id}"]`).classList.add("is-done");
+    mini.querySelectorAll("circle[data-id]").forEach((c) => c.classList.toggle("is-done", visited.has(c.dataset.id)));
     counter.textContent = `Found ${visited.size} / ${N}`;
-    if (visited.size === N) {
-      hint.textContent = `You found all ${N} milestones`;
-      hint.classList.add("is-done");
-    }
+    score.textContent = `AC ${collected.size} / ${coins.length}`;
+    const done = visited.size === N;
+    hint.classList.toggle("is-done", done);
+    hint.innerHTML = done ? `You found all ${N} milestones` : HINT;
   }
+
+  function arrive(id) {
+    lastPad = id;
+    if (!visited.has(id)) {
+      visited.add(id);
+      refreshUI();
+      play("found");
+      if (visited.size === N) celebrate();
+    }
+    save();
+  }
+
+  // ---- Coins: collected when the robot passes through one ---------------------------
+  function distToSegment(c, A, B) {
+    const dx = B.x - A.x, dy = B.y - A.y;
+    const len2 = dx * dx + dy * dy;
+    const t = len2 ? Math.max(0, Math.min(1, ((c.x - A.x) * dx + (c.y - A.y) * dy) / len2)) : 0;
+    return Math.hypot(A.x + dx * t - c.x, A.y + dy * t - c.y);
+  }
+  function checkCoins(A, B) {
+    coins.forEach((c) => {
+      if (collected.has(c.id) || distToSegment(c, A, B) > 30) return;
+      collected.add(c.id);
+      c.el.classList.add("is-collected");
+      play("coin");
+      refreshUI();
+      save();
+    });
+  }
+
+  // ---- Finish: balloons fly up and the robot jumps ----------------------------------
+  function celebrate() {
+    jump();
+    play("finish");
+    if (reducedMotion) return;
+    const box = document.createElement("div");
+    box.className = "party";
+    box.setAttribute("aria-hidden", "true");
+    const colors = ["#e5484d", "#2952e3", "#f5b301", "#30a46c", "#8e4ec6"];
+    for (let i = 0; i < 18; i++) {
+      const b = document.createElement("span");
+      b.className = "party__balloon";
+      b.style.left = `${4 + Math.random() * 92}%`;
+      b.style.background = colors[i % colors.length];
+      b.style.animationDelay = `${Math.random() * 0.9}s`;
+      b.style.animationDuration = `${3 + Math.random() * 2}s`;
+      box.appendChild(b);
+    }
+    stage.appendChild(box);
+    setTimeout(() => box.remove(), 6500);
+  }
+
+  // ---- "Show me around": walk to every milestone in order, pausing at each -----------
+  function startTour() {
+    tour = { i: 0, waitUntil: null };
+    walkTo(order[0]);
+    label(tourBtn, "Stop the tour", "■");
+    tourBtn.setAttribute("aria-pressed", "true");
+  }
+  function stopTour() {
+    if (!tour) return;
+    tour = null;
+    label(tourBtn, "Show me around", "▶");
+    tourBtn.setAttribute("aria-pressed", "false");
+  }
+  tourBtn.addEventListener("click", () => {
+    if (tour) { auto = null; stopTour(); } else startTour();
+  });
+
+  $("reset-btn").addEventListener("click", () => {
+    stopTour();
+    auto = null;
+    held = [];
+    visited.clear();
+    collected.clear();
+    coins.forEach((c) => c.el.classList.remove("is-collected", "is-gone"));
+    placeAtPad(order[0]);
+    lastPad = order[0];
+    visited.add(order[0]);
+    refreshUI();
+    save();
+  });
 
   // ---- Frame loop ------------------------------------------------------------------------
   let currentCell = null, lastT = null, lastP = null;
@@ -396,6 +575,17 @@
     lastT = t;
     move(dt);
     const P = robotPos();
+    if (lastP) checkCoins(lastP, P);
+
+    if (tour && !auto) {
+      if (tour.waitUntil === null) tour.waitUntil = t + 2600;
+      else if (t >= tour.waitUntil) {
+        tour.i++;
+        tour.waitUntil = null;
+        if (tour.i >= N) stopTour();
+        else walkTo(order[tour.i]);
+      }
+    }
 
     // run on tracks, climb on ladders, face the way we are going
     if (lastP) {
@@ -442,7 +632,19 @@
   ).join("");
 
   layout();
-  placeAtPad(order[0]);
-  arrive(order[0]);
+  const saved = load();
+  if (saved) {
+    (saved.visited || []).forEach((id) => { if (id in pads) visited.add(id); });
+    (saved.coins || []).forEach((id) => {
+      const c = coins.find((x) => x.id === id);
+      if (c) { collected.add(id); c.el.classList.add("is-gone"); }
+    });
+    if (saved.lastPad in pads) lastPad = saved.lastPad;
+    muted = saved.muted !== false;
+  }
+  visited.add(order[0]);
+  refreshUI();
+  setMuted(muted);
+  placeAtPad(lastPad);
   requestAnimationFrame(frame);
 })();

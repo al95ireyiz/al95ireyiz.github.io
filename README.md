@@ -46,7 +46,12 @@ or the arrow keys (or the on-screen buttons on a phone): it can only move along 
 running on tracks and climbing ladders, and the camera follows it. Space (or the Jump button)
 makes it jump, just for fun. Wherever roads split there
 is a road sign pointing to the nearest milestone in each direction. Reaching a milestone's pad
-counts it as found, and the goal is to find them all. An overview map in the corner shows the
+counts it as found, and the goal is to find them all. Every road also has an "AC" coin to
+collect. Progress is saved in the browser (localStorage), so found milestones and coins stay
+when you come back; "Start over" resets it. Finding the last milestone sets off a balloon
+celebration. Sound effects are made in code with the Web Audio API and are off by default
+(there is a sound button). "Show me around" walks the robot through every milestone in order,
+for visitors who'd rather watch than play. An overview map in the corner shows the
 whole graph and where the robot is. Clicking a numbered pad makes the robot walk there by
 itself along the shortest route (Dijkstra). Each milestone has an animated drawing made in
 code as SVG, and a plain-list version is available too.

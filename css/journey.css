@@ -249,11 +249,86 @@
   padding: 0.2rem 0.8rem;
   z-index: 4;
 }
-.counter {
+.status {
+  position: absolute;
+  top: 1rem;
   left: max(20px, calc((100% - var(--max)) / 2));
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  display: flex;
+  gap: 0.5rem;
+  z-index: 4;
 }
+.status .counter { position: static; }
+.counter { font-weight: 600; font-variant-numeric: tabular-nums; }
+.score { color: #8a5a00; background: #fff4d1; border-color: #f5d27a; }
+
+/* Tour, sound and reset buttons */
+.tools {
+  position: absolute;
+  top: 3.4rem;
+  right: max(20px, calc((100% - var(--max)) / 2));
+  display: flex;
+  gap: 0.4rem;
+  z-index: 4;
+}
+.tools button {
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+}
+.tools button:hover { border-color: var(--accent); }
+.t-short { display: none; }
+.tools button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* AC coins on the roads, floating at the robot's chest height */
+.coin {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  margin: -78px 0 0 -17px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #fff;
+  background: radial-gradient(circle at 35% 30%, #ffe08a, #f5b301 55%, #c98a00);
+  box-shadow: 0 0 0 3px #fff4d1, 0 4px 10px rgb(0 0 0 / 0.15);
+  z-index: 2;
+  pointer-events: none;
+  animation: coin-bob 1.6s ease-in-out infinite;
+}
+.coin.is-collected { animation: coin-pop 0.45s ease-out forwards; }
+.coin.is-gone { display: none; }
+@keyframes coin-bob { 50% { transform: translateY(-6px); } }
+@keyframes coin-pop { to { transform: translateY(-50px) scale(1.4); opacity: 0; } }
+
+/* Finish: balloons rising across the whole game */
+.party { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+.party__balloon {
+  position: absolute;
+  bottom: -90px;
+  width: 44px;
+  height: 56px;
+  border-radius: 50% 50% 48% 48%;
+  animation: rise linear forwards;
+}
+.party__balloon::after {               /* the string */
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 1.5px;
+  height: 46px;
+  background: #9aa3b2;
+}
+@keyframes rise { to { transform: translateY(calc(-100vh - 140px)) rotate(8deg); } }
 .hint { right: max(20px, calc((100% - var(--max)) / 2)); }
 .hint.is-done { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
 .hint kbd {
@@ -303,6 +378,7 @@
 @media (prefers-color-scheme: dark) {
   .far { background-image: radial-gradient(circle, rgb(255 255 255 / 0.07) 1.5px, transparent 1.6px); }
   .panel { background: hsl(var(--h) 35% 15% / 0.55); }
+  .score { color: #ffd166; background: rgb(245 179 1 / 0.12); border-color: rgb(245 179 1 / 0.35); }
   .panel__art .art { box-shadow: 0 0 0 6px var(--bg), 0 24px 60px rgb(0 0 0 / 0.4); }
 }
 
@@ -331,8 +407,12 @@
   .panel__text h2 { font-size: 1.35rem; }
   .panel__text p { font-size: 0.95rem; margin-bottom: 0.55em; }
   .panel__step { display: none; }
-  .counter { left: 16px; }
   .hint { right: 16px; font-size: 0.8rem; }
+  .status { left: 16px; top: 0.75rem; }
+  .tools { left: 12px; right: auto; top: auto; bottom: 12px; }   /* icons in the ground strip */
+  .tools button { width: 34px; height: 34px; padding: 0; font-size: 0.95rem; }
+  .t-long { display: none; }
+  .t-short { display: inline; }
   .dpad { left: 12px; bottom: 10px; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(2, 38px); }
 }
 
@@ -386,7 +466,8 @@
 .panel:not(.is-current) .art * { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .art *, .runner, .runner * { animation: none !important; }
+  .art *, .runner, .runner *, .coin { animation: none !important; }
+  .coin.is-collected { display: none; }
   .st-tick { opacity: 1; }
   .st-wa { opacity: 0; }
 }
