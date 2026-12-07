@@ -80,7 +80,7 @@ function renderFooter() {
 
   return `
     <div class="footer container">
-      <p>&copy; <span id="year"></span> ${SITE.name}. Built for SITE 1101.</p>
+      <p>&copy; <span id="year"></span> ${SITE.name}</p>
       <p class="footer__contact">Want to get in touch? Find me on
         <a href="${SITE.contact.url}" target="_blank" rel="noopener">${SITE.contact.label}</a>.</p>
       <div class="footer__links">
