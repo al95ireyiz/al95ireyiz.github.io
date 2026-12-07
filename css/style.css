@@ -385,29 +385,6 @@ img, svg.art {                       /* not draggable or selectable */
 .skill-group h3 { margin: 0 0 0.9rem; font-size: 1.05rem; color: var(--accent); }
 .skill-group .skills { justify-content: center; }
 .skill-group .tag { font-size: 0.95rem; padding: 0.35rem 0.8rem; }
-/* Podium: AtCoder 2nd (left), Codeforces 1st (middle, highest), eolymp 3rd (right) */
-.podium { align-items: end; grid-template-columns: repeat(3, 1fr); }
-.podium .rating-card { display: flex; flex-direction: column; }
-.podium .rating-card a { height: auto; flex: 1; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-.podium-step {
-  display: grid;
-  place-items: center;
-  font-size: 2rem;
-  font-weight: 700;
-  color: #fff;
-  background: var(--rating-color);
-  border-radius: 0 0 var(--radius) var(--radius);
-}
-.podium-1 .podium-step { height: 110px; font-size: 2.6rem; }
-.podium-2 .podium-step { height: 70px; }
-.podium-3 .podium-step { height: 40px; font-size: 1.5rem; }
-[data-theme="dark"] .podium-step { background: color-mix(in srgb, var(--rating-color) 75%, black); }
-@media (max-width: 760px) {
-  .podium { grid-template-columns: 1fr; }
-  .podium-1 { order: 1; } .podium-2 { order: 2; } .podium-3 { order: 3; }
-  .podium .podium-step { height: 34px; font-size: 1.2rem; }
-}
-
 .tag--strong { border-color: var(--accent); color: var(--accent); font-weight: 600; }
 
 /* "How I got here": my ICPC certificates, framed like a photo on the right */
@@ -492,6 +469,21 @@ img, svg.art {                       /* not draggable or selectable */
 .ratings--big .rating-card__num { font-size: clamp(3rem, 6vw, 4.2rem); letter-spacing: -0.02em; }
 .ratings--big .rating-card__title { font-size: 1.15rem; margin-bottom: 0.5rem; }
 .ratings--big .rating-card__max { margin-top: 0.4rem; }
+
+/* Podium by size: Codeforces biggest (middle), AtCoder medium (left), eolymp smallest (right) */
+.ratings.podium { grid-template-columns: 1fr 1.3fr 0.85fr; align-items: center; }
+.ratings.podium .rating-card a { height: auto; }
+.ratings.podium .podium-1 a { padding: 2.4rem 1.8rem 2.2rem; border-top-width: 8px; }
+.ratings.podium .podium-1 .rating-card__num { font-size: clamp(3.8rem, 8vw, 6rem); }
+.ratings.podium .podium-1 .rating-card__site { font-size: 1.2rem; }
+.ratings.podium .podium-1 .rating-card__title { font-size: 1.4rem; }
+.ratings.podium .podium-3 a { padding: 1.1rem 1.1rem 1rem; }
+.ratings.podium .podium-3 .rating-card__num { font-size: clamp(2.2rem, 4vw, 2.9rem); }
+.ratings.podium .podium-3 .rating-card__title { font-size: 1rem; }
+@media (max-width: 760px) {
+  .ratings.podium { grid-template-columns: 1fr; }
+  .podium-1 { order: 1; } .podium-2 { order: 2; } .podium-3 { order: 3; }
+}
 [data-theme="dark"] .rating-card__num { color: color-mix(in srgb, var(--rating-color) 65%, white); }
 [data-theme="dark"] .rating-card a { border-top-color: color-mix(in srgb, var(--rating-color) 65%, white); }
 
