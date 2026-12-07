@@ -23,7 +23,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 ├── index.html, about.html, projects.html, journey.html, resume.html
 ├── css/
 │   ├── style.css      # global styles (nav, footer, layout, page sections, hovers, transitions)
-│   ├── art.css        # animations for the SVG drawings (journey + about page)
+│   ├── art.css        # animations for the SVG drawings in the journey game
 │   ├── journey.css    # styles used only by journey.html
 │   └── resume.css     # résumé sheet and its print layout
 ├── js/

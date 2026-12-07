@@ -20,14 +20,17 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/art.css">
 </head>
 <body>
   <header id="site-header"></header>
 
   <main>
     <section class="page-head container story-head">
-      <div class="story-head__art" id="story-art" aria-hidden="true"></div>
+      <a class="story-head__art" href="assets/images/icpc-certificates.jpg" target="_blank" rel="noopener"
+         title="Open the certificates full size">
+        <img src="assets/images/icpc-certificates.jpg" width="1600" height="1156"
+             alt="My four ICPC certificates from ADA University: Highest Honor and Second Award at the 2026 ICPC Azerbaijan Qualification, and Second Award at the 2026 Azerbaijan Regional Contest">
+      </a>
       <h1>How I got here</h1>
       <p>
         In 10th grade I watched a show about university students who built drones. Some of them
@@ -134,10 +137,5 @@
 
   <script src="js/layout.js"></script>
   <script src="js/main.js"></script>
-  <script src="js/stickers.js"></script>
-  <script>
-    // the drone from the "Where it started" milestone, drawn behind the story
-    document.getElementById("story-art").innerHTML = artHTML("drone");
-  </script>
 </body>
 </html>
