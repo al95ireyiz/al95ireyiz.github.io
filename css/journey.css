@@ -432,52 +432,6 @@
   .dpad { left: 12px; bottom: 10px; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(2, 38px); }
 }
 
-/* Part animations inside the artwork (js/stickers.js) */
-.art [class^="st-"], .art [class*=" st-"] { transform-box: fill-box; transform-origin: center; }
-
-.st-hover { animation: st-hover 2.6s ease-in-out infinite; }
-@keyframes st-hover { 50% { transform: translateY(-5px); } }
-
-.st-prop { animation: st-prop 0.16s linear infinite alternate; }
-@keyframes st-prop { to { transform: scaleX(0.25); } }
-
-.art .st-type { transform-origin: left center; animation: st-type 2.6s steps(8) infinite; }
-@keyframes st-type { 0% { transform: scaleX(0); } 70%, 100% { transform: scaleX(1); } }
-
-.st-blink, .st-pulse { animation: st-blink 1.1s steps(1) infinite; }
-@keyframes st-blink { 50% { opacity: 0; } }
-
-.st-wa { animation: st-wa 3.2s infinite; }
-.st-ac { animation: st-ac 3.2s infinite; }
-@keyframes st-wa { 0%, 40% { opacity: 1; transform: none; } 50%, 100% { opacity: 0; transform: scaleY(0); } }
-@keyframes st-ac { 0%, 45% { opacity: 0; transform: scaleY(0); } 55%, 95% { opacity: 1; transform: none; } 100% { opacity: 0; transform: scaleY(0); } }
-
-.st-meridian { animation: st-meridian 3s ease-in-out infinite; }
-@keyframes st-meridian { 50% { transform: scaleX(0.15); } }
-
-.art .st-orbit { transform-box: view-box; transform-origin: 60px 60px; animation: st-spin 4s linear infinite; }
-@keyframes st-spin { to { transform: rotate(360deg); } }
-
-.art .st-swing { transform-box: view-box; transform-origin: 60px 10px; animation: st-swing 2.6s ease-in-out infinite; }
-@keyframes st-swing { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(8deg); } }
-
-.art .st-tassel { transform-box: view-box; transform-origin: 94px 52px; animation: st-tassel 1.8s ease-in-out infinite; }
-@keyframes st-tassel { 0%, 100% { transform: rotate(-10deg); } 50% { transform: rotate(10deg); } }
-
-.st-draw { stroke-dasharray: 64; animation: st-draw 2.6s ease-in-out infinite; }
-@keyframes st-draw { 0% { stroke-dashoffset: 64; } 60%, 100% { stroke-dashoffset: 0; } }
-
-.st-dash { animation: st-dash 1s linear infinite; }
-@keyframes st-dash { to { stroke-dashoffset: -22; } }
-
-.st-fly { animation: st-fly 2s ease-in-out infinite; }
-@keyframes st-fly { 50% { transform: translate(5px, -3px); } }
-
-.st-tick { opacity: 0; animation: st-tick 3s infinite; }
-.st-tick1 { animation-delay: 0.45s; }
-.st-tick2 { animation-delay: 0.9s; }
-@keyframes st-tick { 0%, 10% { opacity: 0; transform: scale(0.4); } 22%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
-
 /* Only the current milestone's drawing animates */
 .panel:not(.is-current) .art * { animation-play-state: paused; }
 

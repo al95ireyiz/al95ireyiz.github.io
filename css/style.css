@@ -367,6 +367,48 @@ img, svg.art {                       /* not draggable or selectable */
 
 .skills { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; }
 
+/* "How I got here": a big animated drone on the right, behind nothing important */
+.story-head { position: relative; }
+.story-head { --art: clamp(200px, 24vw, 300px); }
+.story-head > :not(.story-head__art) { position: relative; max-width: min(62ch, calc(100% - var(--art) - 3rem)); }
+.story-head__art {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  width: var(--art);
+  aspect-ratio: 1;
+  transform: translateY(-42%);
+  animation: drone-drift 6s ease-in-out infinite;
+  pointer-events: none;
+}
+.story-head__art .art { width: 100%; height: 100%; display: block; }
+.story-head__art::after {                         /* soft shadow on the "ground" below */
+  content: "";
+  position: absolute;
+  left: 22%;
+  right: 22%;
+  bottom: -6%;
+  height: 7%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ink) 12%, transparent);
+  filter: blur(6px);
+  animation: drone-shadow 6s ease-in-out infinite;
+}
+@keyframes drone-drift {
+  0%, 100% { transform: translate(0, -42%) rotate(-2deg); }
+  50% { transform: translate(-14px, -50%) rotate(2deg); }
+}
+@keyframes drone-shadow { 50% { transform: scaleX(0.8); opacity: 0.6; } }
+[data-theme="dark"] .story-head__art::after { background: rgb(0 0 0 / 0.55); }
+@media (max-width: 760px) {
+  .story-head > :not(.story-head__art) { max-width: none; }
+  .story-head__art { position: static; width: 160px; transform: none; margin-bottom: 0.5rem; animation: none; }
+  .story-head__art::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story-head__art, .story-head__art::after { animation: none; }
+}
+
 /* 9. Page: projects -------------------------------------------------------- */
 .projects { display: grid; }
 
