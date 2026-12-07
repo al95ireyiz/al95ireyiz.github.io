@@ -88,15 +88,19 @@ if (lightboxLinks.length && window.HTMLDialogElement) {
   box.addEventListener("close", () => { if (!box.open) body.replaceChildren(); });   // stops the video
 }
 
-// Opened as files (file://), a folder link like ../about/ would show a folder listing,
-// so point it at the folder's index.html. On the real site the server does this itself.
+// Opened as files (file://) there is no web server to turn a folder link like ../about/
+// into ../about/index.html, so rewrite those links (including ones added later, like the
+// journey panels). On the real site nothing changes.
 if (location.protocol === "file:") {
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest && e.target.closest("a[href]");
-    if (!a || a.target === "_blank" || a.protocol !== "file:" || !a.pathname.endsWith("/")) return;
-    e.preventDefault();
-    location.href = a.pathname + "index.html" + a.hash;
-  });
+  const fixLinks = (root) => {
+    root.querySelectorAll("a[href]").forEach((a) => {
+      if (a.protocol === "file:" && a.pathname.endsWith("/")) {
+        a.href = a.pathname + "index.html" + a.hash;
+      }
+    });
+  };
+  fixLinks(document);
+  new MutationObserver(() => fixLinks(document)).observe(document.body, { childList: true, subtree: true });
 }
 
 // Footer year

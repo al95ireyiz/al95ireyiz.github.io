@@ -39,6 +39,10 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 
 The nav bar and footer are defined once in `js/layout.js`, so changing a link there updates every page.
 
+To preview locally with the same clean addresses, double-click `preview.bat` (needs Python):
+it opens http://localhost:8000/home/. Opening the HTML files directly also works, but then the
+address bar shows `…/index.html`.
+
 Each page sits in its own folder so the addresses are clean: `al95ireyiz.github.io/about/` rather
 than `about.html`. GitHub Pages serves a folder's `index.html` automatically; the site root and the
 old `.html` addresses redirect to the new ones, so older links keep working.
