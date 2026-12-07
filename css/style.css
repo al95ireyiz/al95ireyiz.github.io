@@ -408,6 +408,8 @@ img, svg.art {                       /* not draggable or selectable */
 }
 .rating-card { --rating-color: var(--accent); }
 .rating-card a {
+  height: 100%;
+  align-content: start;
   display: grid;
   gap: 0.15rem;
   padding: 1.1rem 1.25rem;
@@ -430,6 +432,24 @@ img, svg.art {                       /* not draggable or selectable */
 }
 .rating-card__title { font-weight: 600; }
 .rating-card__max { font-size: 0.9rem; color: var(--ink-soft); }
+.rating-card__rank { font-size: 1rem; }
+.rating-card__rank strong { font-size: 1.15em; color: var(--rating-color); font-variant-numeric: tabular-nums; }
+[data-theme="dark"] .rating-card__rank strong { color: color-mix(in srgb, var(--rating-color) 65%, white); }
+
+/* The big version: a scoreboard high up on Home and About */
+.scoreboard h2 { margin-bottom: 0.25rem; }
+.ratings--big { gap: 1.25rem; }
+.ratings--big .rating-card a {
+  padding: 1.5rem 1.6rem 1.4rem;
+  border-top-width: 6px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--rating-color) 9%, transparent), transparent 60%),
+    var(--bg);
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.06);
+}
+.ratings--big .rating-card__num { font-size: clamp(3rem, 6vw, 4.2rem); letter-spacing: -0.02em; }
+.ratings--big .rating-card__title { font-size: 1.15rem; margin-bottom: 0.5rem; }
+.ratings--big .rating-card__max { margin-top: 0.4rem; }
 [data-theme="dark"] .rating-card__num { color: color-mix(in srgb, var(--rating-color) 65%, white); }
 [data-theme="dark"] .rating-card a { border-top-color: color-mix(in srgb, var(--rating-color) 65%, white); }
 

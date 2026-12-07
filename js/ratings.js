@@ -40,6 +40,25 @@
     return r.json();
   });
 
+  // Ranks: Codeforces' full ranking and AtCoder's profile page can't be read by a webpage,
+  // so scripts/fetch_ranks.py works them out and saves data/ranks.json next to the site.
+  const fmt = (n) => Number(n).toLocaleString("en");
+  const setAll = (attr, site, text) =>
+    document.querySelectorAll(`[${attr}="${site}"]`).forEach((el) => { el.textContent = text; });
+  getJSON(new URL("../data/ranks.json", document.currentScript ? document.currentScript.src : location.href))
+    .then((d) => {
+      const cf = d.codeforces, ac = d.atcoder;
+      if (cf) {
+        setAll("data-rank-world", "codeforces", `#${fmt(cf.worldRank)}`);
+        setAll("data-rank-country", "codeforces", `#${fmt(cf.countryRank)}`);
+      }
+      if (ac) {
+        setAll("data-rank-world", "atcoder", `#${fmt(ac.worldRank)}`);
+        setAll("data-rank-top", "atcoder", `Top ${ac.topPercent}%`);
+      }
+    })
+    .catch(() => {});
+
   // Codeforces: official API
   getJSON(`https://codeforces.com/api/user.info?handles=${HANDLE}`)
     .then((d) => {
