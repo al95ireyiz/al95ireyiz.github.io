@@ -26,12 +26,25 @@
   const HUES = [225, 200, 350, 170, 45, 265, 140, 210, 15, 190];
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const OPP = { L: "R", R: "L", U: "D", D: "U" };
+  const ARROW = { L: "←", R: "→", U: "↑", D: "↓" };
+  const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
 
   // ---- Grid: each distinct x is a column, each distinct y a row -------------
   const colOf = {}, rowOf = {};
   const xs = [...new Set(NODES.map((n) => n.x))].sort((a, b) => a - b);
   const ys = [...new Set(NODES.map((n) => n.y))].sort((a, b) => a - b);
-  NODES.forEach((n) => { colOf[n.id] = xs.indexOf(n.x); rowOf[n.id] = ys.indexOf(n.y); });
+  NODES.forEach((n) => { rowOf[n.id] = ys.indexOf(n.y); });
+  // Keep roads short: neighbouring x values share a column whenever no two
+  // milestones would end up on the same screen.
+  const colGroups = [];
+  xs.forEach((x) => {
+    const rows = NODES.filter((n) => n.x === x).map((n) => rowOf[n.id]);
+    const last = colGroups[colGroups.length - 1];
+    if (last && rows.every((r) => !last.rows.has(r))) { last.xs.push(x); rows.forEach((r) => last.rows.add(r)); }
+    else colGroups.push({ xs: [x], rows: new Set(rows) });
+  });
+  const COLS = colGroups.length;
+  NODES.forEach((n) => { colOf[n.id] = colGroups.findIndex((g) => g.xs.includes(n.x)); });
   const nodeAt = {};
   NODES.forEach((n) => { nodeAt[rowOf[n.id] + "," + colOf[n.id]] = n.id; });
 
@@ -92,9 +105,9 @@
     });
 
     stage.style.setProperty("--cell-w", `${W}px`);
-    world.style.width = `${xs.length * W}px`;
+    world.style.width = `${COLS * W}px`;
     world.style.height = `${ys.length * H}px`;
-    routesSvg.setAttribute("width", xs.length * W);
+    routesSvg.setAttribute("width", COLS * W);
     routesSvg.setAttribute("height", ys.length * H);
     NODES.forEach((n) => {
       const s = panels[n.id].style;
@@ -153,8 +166,27 @@
     padAt = {};
     NODES.forEach((n) => { const k = key(pad(n.id)); padKey[n.id] = k; padAt[k] = n.id; });
 
+    // road signs wherever roads split: one board per direction, naming the nearest milestone
+    world.querySelectorAll(".sign").forEach((el) => el.remove());
+    Object.keys(V).forEach((u) => {
+      if (V[u].nb.length < 3) return;
+      const boards = V[u].nb
+        .map((v) => ({ dir: dirOf(u, v), id: nearestPad(v, u) }))
+        .filter((b) => b.id)
+        .sort((a, b) => "ULRD".indexOf(a.dir) - "ULRD".indexOf(b.dir));
+      const sign = document.createElement("div");
+      // at a pad (and on phones, where forks sit at the screen edge) keep boards on the right
+      sign.className = padAt[u] || narrow ? "sign sign--right" : "sign";
+      sign.setAttribute("aria-hidden", "true");
+      sign.style.left = `${V[u].x + (padAt[u] ? 58 : 26)}px`;
+      sign.style.top = `${V[u].y}px`;
+      sign.innerHTML = `<div class="sign__boards">${boards.map((b) =>
+        `<span class="sign__board sign__board--${b.dir}">${ARROW[b.dir]} ${byId[b.id].label.join(" ")}</span>`).join("")}</div>`;
+      world.appendChild(sign);
+    });
+
     // overview map of the whole graph
-    mini.setAttribute("viewBox", `-0.15 -0.1 ${xs.length + 0.3} ${ys.length + 0.2}`);
+    mini.setAttribute("viewBox", `-0.15 -0.1 ${COLS + 0.3} ${ys.length + 0.2}`);
     mini.innerHTML =
       EDGES.map(([a, b]) => {
         const pts = routes[a + ">" + b];
@@ -163,7 +195,24 @@
       NODES.map((n) => { const P = pad(n.id); return `<circle data-id="${n.id}" cx="${P.x / W}" cy="${P.y / H}" r="0.16"/>`; }).join("") +
       `<circle class="me" r="0.22"/>`;
     miniDot = mini.querySelector(".me");
-    mini.style.aspectRatio = `${xs.length + 0.3} / ${ys.length + 0.2}`;
+    mini.style.aspectRatio = `${COLS + 0.3} / ${ys.length + 0.2}`;
+  }
+
+  // closest milestone pad reachable from vertex `start` without going back through `blocked`
+  function nearestPad(start, blocked) {
+    const dist = { [start]: 0 }, seen = new Set([blocked]);
+    for (;;) {
+      let u = null;
+      Object.keys(dist).forEach((k) => { if (!seen.has(k) && (u === null || dist[k] < dist[u])) u = k; });
+      if (u === null) return null;
+      if (padAt[u]) return padAt[u];
+      seen.add(u);
+      V[u].nb.forEach((v) => {
+        if (seen.has(v)) return;
+        const nd = dist[u] + linkLen(u, v);
+        if (!(v in dist) || nd < dist[v]) dist[v] = nd;
+      });
+    }
   }
 
   const dirOf = (a, b) => {
@@ -263,7 +312,7 @@
 
   // ---- Movement -----------------------------------------------------------------------
   function move(dt) {
-    const run = Math.max(420, W * 0.6), climb = Math.max(320, H * 0.6);
+    const run = Math.max(480, W * 0.75), climb = Math.max(360, H * 0.7);
     let time = dt;
     for (let guard = 0; guard < 12 && time > 1e-4; guard++) {
       const want = wantDir();

@@ -111,6 +111,42 @@
 .pad:focus-visible { outline: none; }
 .pad:focus-visible span { outline: 2px solid var(--ink); outline-offset: 2px; }
 
+/* Road signs at forks: a post with one arrow board per direction */
+.sign {
+  position: absolute;
+  width: 4px;
+  height: 128px;
+  transform: translateY(-100%);
+  background: var(--ink-soft);
+  border-radius: 2px 2px 0 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.sign__boards {
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+}
+.sign__board {
+  position: relative;
+  padding: 0.15rem 0.6rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--bg);
+  background: var(--ink);
+  border-radius: 4px;
+}
+/* left-pointing boards hang to the left of the post, the rest to the right */
+.sign__board--L { transform: translateX(-100%); clip-path: polygon(10px 0, 100% 0, 100% 100%, 10px 100%, 0 50%); padding-left: 0.9rem; }
+.sign__board--R { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 50%, calc(100% - 10px) 100%, 0 100%); padding-right: 0.9rem; }
+.sign--right .sign__board--L { transform: none; }
+.sign__board--U, .sign__board--D { background: var(--accent); color: #fff; }
+
 /* Overview map of the whole graph */
 .overview {
   position: absolute;
@@ -244,6 +280,12 @@
     padding: 3.5rem 16px calc(var(--ground) + var(--bot) + 0.75rem) 34px;
     border-radius: 20px;
   }
+  .sign { height: 104px; }
+  .hint:not(.is-done) { display: none; }             /* no keyboard hint on phones */
+  .hint.is-done { top: auto; bottom: 108px; right: 12px; }
+  .dpad { left: auto !important; right: 12px; }
+  .overview { top: 0.75rem; bottom: auto !important; }
+  .sign__board { font-size: 0.7rem; }
   .overview { right: 12px; height: 96px; max-width: 110px; padding: 6px; }
   .panel__art { grid-row: 1; width: min(42vw, 22vh); }
   .panel__text { overflow: hidden; }

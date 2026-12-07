@@ -38,10 +38,12 @@ The nav bar and footer are defined once in `js/layout.js`, so changing a link th
 
 My path into computer science as a small game. The graph of my milestones (nodes and edges in
 `js/journey-data.js`) is blown up so that every milestone fills the whole screen: each node's
-x and y decide its row and column. Every edge becomes a route, a track along the parent's
+y decides its row and its x its column, and neighbouring columns are merged whenever no two
+milestones would land on the same screen, which keeps the roads short. Every edge becomes a route, a track along the parent's
 ground and then a ladder down into the child's screen. You steer a little robot with W A S D
 or the arrow keys (or the on-screen buttons on a phone): it can only move along the routes,
-running on tracks and climbing ladders, and the camera follows it. Reaching a milestone's pad
+running on tracks and climbing ladders, and the camera follows it. Wherever roads split there
+is a road sign pointing to the nearest milestone in each direction. Reaching a milestone's pad
 counts it as found, and the goal is to find all ten. An overview map in the corner shows the
 whole graph and where the robot is. Clicking a numbered pad makes the robot walk there by
 itself along the shortest route (Dijkstra). Each milestone has an animated drawing made in
