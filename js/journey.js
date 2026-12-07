@@ -1,216 +1,189 @@
 /*
- * journey.js — scroll-driven tour of my milestone graph.
- * Reads START, NODES and EDGES from journey-data.js.
+ * journey.js — "morph" slides through my milestones (like PowerPoint's Morph transition).
+ * Reads NODES and EDGES from journey-data.js and artHTML() from stickers.js.
  *
- * The tour visits NODES in the order they are listed in journey-data.js.
- * Scrolling moves a "camera" (the SVG viewBox) from one node to the next in that
- * order, draws the edge that led there, shows the node's story in a card, and fades
- * in that milestone's full-screen animated scene behind the graph.
+ * Every milestone is ONE element that stays on screen the whole time. On each slide the
+ * current milestone is large in the hero spot; all others are small, sitting at their
+ * place in a mini graph. Scrolling one step changes the slide, and CSS transitions morph
+ * every element from its old position and size to its new one.
  */
 (function () {
   const $ = (id) => document.getElementById(id);
   const section = $("tour");
   const stage = $("stage");
-  const svg = $("graph");
-  const card = $("node-card");
-  const scenesEl = $("scenes");
+  const itemsEl = $("items");
+  const mapSvg = $("minimap");
+  const textEl = $("slide-text");
   const counter = $("counter");
   const hint = $("scroll-hint");
 
   const NS = "http://www.w3.org/2000/svg";
-  const byId = Object.fromEntries(NODES.map((n) => [n.id, n]));
-  const adj = Object.fromEntries(NODES.map((n) => [n.id, []]));
-  EDGES.forEach(([a, b]) => { adj[a].push(b); adj[b].push(a); });
-
+  const order = NODES.map((n) => n.id);
   const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let order = [];
-  let parentOf = {};
-
-  // ---- Visiting order -----------------------------------------------------
-  // Listed order; each node is reached from its first neighbour earlier in the list.
-  function computeOrder() {
-    order = NODES.map((n) => n.id);
-    parentOf = {};
-    order.forEach((id, k) => {
-      const earlier = adj[id].filter((nb) => order.indexOf(nb) < k);
-      if (earlier.length) parentOf[id] = earlier.sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
-    });
-  }
-
-  // ---- Build the drawing once ------------------------------------------------
-  const el = (tag, attrs, parent) => {
-    const e = document.createElementNS(NS, tag);
-    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
-    if (parent) parent.appendChild(e);
-    return e;
-  };
-
-  const edgeLayer = el("g", {}, svg);
-  const traceLayer = el("g", {}, svg);
-  const nodeLayer = el("g", {}, svg);
-
-  EDGES.forEach(([a, b]) => {
-    el("line", { x1: byId[a].x, y1: byId[a].y, x2: byId[b].x, y2: byId[b].y, class: "edge" }, edgeLayer);
+  // ---- Elements: one per milestone ------------------------------------------
+  const items = {};
+  NODES.forEach((n, k) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "m-item";
+    b.title = n.title;
+    b.setAttribute("aria-label", `Go to milestone ${k + 1}: ${n.title}`);
+    b.innerHTML = artHTML(n.sticker);
+    b.addEventListener("click", () => goTo(k));
+    itemsEl.appendChild(b);
+    items[n.id] = b;
   });
 
-  const traces = {};   // child id -> line drawn from its parent
-  const nodeEls = {};
-  NODES.forEach((n) => {
-    const g = el("g", { class: "node", transform: `translate(${n.x} ${n.y})`, "data-id": n.id }, nodeLayer);
-    el("circle", { r: 22 }, g);
-    const mark = el("text", { class: "node__mark", "text-anchor": "middle", dy: "0.35em" }, g);
-    n.label.forEach((line, i) => {
-      const t = el("text", { class: "node__label", "text-anchor": "middle", y: 42 + i * 16 }, g);
-      t.textContent = line;
-    });
-    nodeEls[n.id] = { g, mark };
-  });
-
-  // One full-screen scene per milestone, cross-faded by scroll position
-  const sceneEls = {};
-  NODES.forEach((n) => {
+  // Text for every slide, stacked in one place; CSS cross-fades the current one
+  const slides = NODES.map((n, k) => {
     const d = document.createElement("div");
-    d.className = "scene";
-    d.innerHTML = sceneHTML(n.sticker);
-    scenesEl.appendChild(d);
-    sceneEls[n.id] = d;
+    d.className = "slide";
+    d.innerHTML = `
+      <p class="slide__step">Milestone ${k + 1} of ${NODES.length}</p>
+      <h2>${n.title}</h2>
+      ${n.when ? `<p class="slide__when">${n.when}</p>` : ""}
+      ${n.text.map((t) => `<p>${t}</p>`).join("")}
+      ${n.link ? `<p><a href="${n.link.href}">${n.link.label}</a></p>` : ""}`;
+    textEl.appendChild(d);
+    return d;
   });
 
-  function buildTraces() {
-    traceLayer.innerHTML = "";
-    Object.keys(traces).forEach((k) => delete traces[k]);
-    order.forEach((id) => {
-      const p = parentOf[id];
-      if (!p) return;
-      const A = byId[p], B = byId[id];
-      const line = el("line", { x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: "trace" }, traceLayer);
-      const len = Math.hypot(B.x - A.x, B.y - A.y);
-      line.style.strokeDasharray = len;
-      line.dataset.len = len;
-      traces[id] = line;
-    });
-  }
+  const lines = EDGES.map(([a, b]) => {
+    const l = document.createElementNS(NS, "line");
+    l.dataset.a = a;
+    l.dataset.b = b;
+    mapSvg.appendChild(l);
+    return l;
+  });
 
-  // ---- Scroll -> progress ---------------------------------------------------
-  function sizeSection() {
-    // one "screen" of scrolling per step, plus the first screen
-    section.style.height = `calc(${(order.length - 1) * 85}vh + ${stage.offsetHeight}px)`;
-  }
+  // ---- Layout: where "hero" and each "mini" position is ----------------------
+  let L = null;
 
-  function progress() {
-    const top = parseFloat(getComputedStyle(stage).top) || 0;
-    const total = section.offsetHeight - stage.offsetHeight;
-    const scrolled = clamp(top - section.getBoundingClientRect().top, 0, total);
-    return total > 0 ? (scrolled / total) * (order.length - 1) : 0;
-  }
-
-  // Hold still near each node, glide in between
-  function ease(frac) {
-    const s = clamp((frac - 0.2) / 0.6, 0, 1);
-    return s * s * (3 - 2 * s);
-  }
-
-  // ---- Render --------------------------------------------------------------
-  let shownIndex = -1;
-
-  function update() {
-    const p = progress();
-    const last = order.length - 1;
-    const i = Math.min(Math.floor(p), last);
-    const s = i === last ? 0 : ease(p - i);
-    const pe = i + s;
-
-    // camera
-    const a = byId[order[i]];
-    const b = byId[order[Math.min(i + 1, last)]];
+  function layout() {
     const w = stage.clientWidth, h = stage.clientHeight;
-    const narrow = w < 700;
-    const baseW = narrow ? 420 : 1000;
-    const worldW = baseW * (1 + (reducedMotion ? 0 : 0.35 * Math.sin(Math.PI * s)));
-    const worldH = worldW * (h / w);
-    let cx = lerp(a.x, b.x, s);
-    let cy = lerp(a.y, b.y, s);
-    if (narrow) cy += worldH * 0.17;   // node above the card
-    else cx += worldW * 0.2;           // node left of the card
-    svg.setAttribute("viewBox", `${cx - worldW / 2} ${cy - worldH / 2} ${worldW} ${worldH}`);
+    const narrow = w < 760;
+    const pad = Math.max(20, (w - 1040) / 2);
 
-    // edges drawn so far
-    order.forEach((id, k) => {
-      const t = traces[id];
-      if (!t) return;
-      const drawn = clamp(pe - (k - 1), 0, 1);
-      t.style.strokeDashoffset = t.dataset.len * (1 - drawn);
-    });
-
-    // nodes
-    const cur = Math.round(pe);
-    order.forEach((id, k) => {
-      const { g, mark } = nodeEls[id];
-      const state = k === cur ? "current" : k < cur ? "visited" : "future";
-      g.setAttribute("class", `node node--${state}`);
-      mark.textContent = k <= cur ? k + 1 : "";
-    });
-
-    // story card
-    const idx = Math.round(p);
-    if (idx !== shownIndex) {
-      shownIndex = idx;
-      const n = byId[order[idx]];
-      card.innerHTML = `
-        <p class="card__step">Milestone ${idx + 1} of ${order.length}</p>
-        <h2>${n.title}</h2>
-        ${n.when ? `<p class="card__when">${n.when}</p>` : ""}
-        ${n.text.map((t) => `<p>${t}</p>`).join("")}
-        ${n.link ? `<p><a href="${n.link.href}">${n.link.label}</a></p>` : ""}`;
+    let hero;
+    if (narrow) {
+      const size = Math.min(w * 0.46, h * 0.28);
+      hero = { size, cx: w / 2, cy: 16 + size / 2 };
+    } else {
+      const size = Math.min(h * 0.6, w * 0.36, 460);
+      hero = { size, cx: w - pad - size / 2, cy: h / 2 };
     }
-    const d = Math.abs(p - idx);
-    card.style.opacity = reducedMotion ? 1 : clamp(1 - (d - 0.15) / 0.25, 0, 1);
 
-    // background scenes
-    order.forEach((id, k) => {
-      const dist = Math.abs(p - k);
-      const op = reducedMotion ? (k === idx ? 1 : 0) : clamp(1 - (dist - 0.1) / 0.4, 0, 1);
-      sceneEls[id].style.opacity = op;
-      sceneEls[id].classList.toggle("is-active", op > 0);
+    const mini = narrow ? 26 : 36;
+    const map = narrow
+      ? { x: 16, w: w - 32, h: Math.min(h * 0.2, 150) }
+      : { x: pad, w: Math.min(380, w * 0.36), h: Math.min(h * 0.3, 230) };
+    map.y = h - map.h - (narrow ? 46 : 56);
+
+    // scale graph coordinates into the mini map
+    const xs = NODES.map((n) => n.x), ys = NODES.map((n) => n.y);
+    const minX = Math.min(...xs), maxX = Math.max(...xs);
+    const minY = Math.min(...ys), maxY = Math.max(...ys);
+    const pos = {};
+    NODES.forEach((n) => {
+      pos[n.id] = {
+        x: map.x + mini / 2 + ((n.x - minX) / (maxX - minX || 1)) * (map.w - mini),
+        y: map.y + mini / 2 + ((n.y - minY) / (maxY - minY || 1)) * (map.h - mini),
+      };
     });
 
-    counter.textContent = `${cur + 1} / ${order.length}`;
-    hint.hidden = p > last - 0.05;
+    mapSvg.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    lines.forEach((l) => {
+      const A = pos[l.dataset.a], B = pos[l.dataset.b];
+      l.setAttribute("x1", A.x); l.setAttribute("y1", A.y);
+      l.setAttribute("x2", B.x); l.setAttribute("y2", B.y);
+    });
+
+    // text sits left of the hero (desktop) or under it (phone), always above the map
+    stage.style.setProperty("--text-top", `${hero.size + 36}px`);
+    stage.style.setProperty("--text-bottom", `${h - map.y + 16}px`);
+
+    // every item is drawn at hero size and scaled down for the mini spots
+    Object.values(items).forEach((b) => {
+      b.style.width = b.style.height = `${hero.size}px`;
+    });
+
+    L = { hero, mini, pos };
+  }
+
+  // ---- Apply a slide --------------------------------------------------------
+  let current = -1;
+
+  function show(k, instant) {
+    current = k;
+
+    stage.classList.toggle("no-anim", !!instant || reducedMotion);
+    const half = L.hero.size / 2;
+    order.forEach((id, i) => {
+      const b = items[id];
+      const isHero = i === k;
+      const x = isHero ? L.hero.cx : L.pos[id].x;
+      const y = isHero ? L.hero.cy : L.pos[id].y;
+      const s = isHero ? 1 : L.mini / L.hero.size;
+      b.style.transform = `translate(${x - half}px, ${y - half}px) scale(${s})`;
+      b.className = "m-item " + (isHero ? "is-hero" : i < k ? "is-past" : "is-future");
+      b.tabIndex = isHero ? -1 : 0;
+    });
+
+    // edges between milestones already reached
+    lines.forEach((l) => {
+      const reached = Math.max(order.indexOf(l.dataset.a), order.indexOf(l.dataset.b)) <= k;
+      l.setAttribute("class", reached ? "is-done" : "");
+    });
+
+    counter.textContent = `${k + 1} / ${order.length}`;
+    hint.hidden = k === order.length - 1;
+    slides.forEach((d, i) => {
+      d.className = "slide " + (i === k ? "is-current" : i < k ? "is-before" : "is-after");
+      d.inert = i !== k;
+    });
+  }
+
+
+  // ---- Scroll -> slide index ------------------------------------------------
+  function sizeSection() {
+    section.style.height = `calc(${(order.length - 1) * 70}vh + ${stage.offsetHeight}px)`;
+  }
+
+  const stickyTop = () => parseFloat(getComputedStyle(stage).top) || 0;
+
+  function slideFromScroll() {
+    const total = section.offsetHeight - stage.offsetHeight;
+    const scrolled = clamp(stickyTop() - section.getBoundingClientRect().top, 0, total);
+    return Math.round((total > 0 ? scrolled / total : 0) * (order.length - 1));
+  }
+
+  function goTo(k) {
+    const total = section.offsetHeight - stage.offsetHeight;
+    const sectionTop = section.getBoundingClientRect().top + scrollY - stickyTop();
+    scrollTo({ top: sectionTop + (k / (order.length - 1)) * total, behavior: reducedMotion ? "auto" : "smooth" });
   }
 
   let ticking = false;
-  function requestUpdate() {
+  addEventListener("scroll", () => {
     if (ticking) return;
     ticking = true;
-    requestAnimationFrame(() => { ticking = false; update(); });
-  }
+    requestAnimationFrame(() => {
+      ticking = false;
+      const k = slideFromScroll();
+      if (k !== current) show(k);
+    });
+  }, { passive: true });
 
-  // ---- Events ---------------------------------------------------------------
-  addEventListener("scroll", requestUpdate, { passive: true });
-  addEventListener("resize", () => { sizeSection(); requestUpdate(); });
-
-  // Clicking a node scrolls to it
-  svg.addEventListener("click", (e) => {
-    const g = e.target.closest(".node");
-    if (!g) return;
-    const k = order.indexOf(g.dataset.id);
-    const total = section.offsetHeight - stage.offsetHeight;
-    const top = parseFloat(getComputedStyle(stage).top) || 0;
-    const sectionTop = section.getBoundingClientRect().top + scrollY - top;
-    scrollTo({ top: sectionTop + (k / (order.length - 1)) * total, behavior: reducedMotion ? "auto" : "smooth" });
-  });
-
+  addEventListener("resize", () => { layout(); sizeSection(); show(current, true); });
 
   // Plain-list version for anyone who prefers reading
   $("plain-list").innerHTML = NODES.map((n) =>
     `<li><strong>${n.title}</strong>${n.when ? ` (${n.when})` : ""}<br>${n.text.join(" ")}</li>`
   ).join("");
 
-  computeOrder();
-  buildTraces();
+  layout();
   sizeSection();
-  update();
+  show(slideFromScroll(), true);
 })();

@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Journey | Ali Suleymanzade</title>
-  <meta name="description" content="Ali's path into computer science: a scroll-driven tour through a graph of milestones.">
+  <meta name="description" content="Ali's path into computer science, told in morphing slides.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -17,21 +17,19 @@
 
   <main>
     <section class="page-head container">
-      <h1>My journey, as a graph</h1>
+      <h1>My journey</h1>
       <p>
-        Algorithms are my favourite part of CS, so here is my path drawn as a graph.
-        Scroll down and the view travels through it one milestone at a time.
+        My path so far, one milestone at a time. Scroll down: each step morphs the next
+        milestone out of the map in the corner and into focus. You can also click any
+        milestone in the map to jump to it.
       </p>
     </section>
 
     <section class="tour" id="tour">
       <div class="stage" id="stage">
-        <div class="scenes" id="scenes" aria-hidden="true"></div>
-        <svg id="graph" role="img" aria-label="Graph of milestones, explored as you scroll"></svg>
-
-
-        <article class="card-story" id="node-card" aria-live="polite"></article>
-
+        <svg id="minimap" aria-hidden="true"></svg>
+        <div id="items"></div>
+        <article class="slide-text" id="slide-text" aria-live="polite"></article>
         <p class="counter" id="counter" aria-hidden="true"></p>
         <p class="scroll-hint" id="scroll-hint">Scroll to continue ↓</p>
       </div>

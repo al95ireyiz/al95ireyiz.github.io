@@ -1,5 +1,5 @@
 /* ==========================================================================
-   journey.css — styles only for journey.html (scroll-driven graph tour)
+   journey.css — styles only for journey.html ("morph" slides through milestones)
    ========================================================================== */
 
 /* The tall section creates the scroll distance; the stage stays pinned inside it */
@@ -14,70 +14,72 @@
   background: var(--surface);
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  --morph: 0.9s cubic-bezier(0.65, 0, 0.35, 1);
 }
 
-#graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* Mini graph edges */
+#minimap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#minimap line { stroke: var(--line); stroke-width: 2; transition: stroke 0.5s; }
+#minimap line.is-done { stroke: var(--accent); }
 
-/* Graph */
-.edge { stroke: var(--line); stroke-width: 2; }
-.trace { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
-
-.node { cursor: pointer; }
-.node circle { stroke-width: 2; }
-.node__mark { font-size: 14px; font-weight: 600; pointer-events: none; fill: var(--accent-ink); }
-.node__label {
-  font-size: 13px;
-  fill: var(--ink);
-  pointer-events: none;
-  paint-order: stroke;
-  stroke: var(--surface);
-  stroke-width: 5px;
-  stroke-linejoin: round;
-}
-
-.node--future circle { fill: var(--surface); stroke: var(--line); stroke-dasharray: 4 4; }
-.node--future .node__label { fill: var(--ink-soft); }
-.node--visited circle { fill: var(--accent); stroke: var(--accent); }
-.node--current circle { fill: var(--accent); stroke: var(--ink); stroke-width: 4; }
-.node--current .node__label { font-weight: 600; }
-
-/* Story card */
-.card-story {
+/* One element per milestone, morphed between hero and mini positions */
+.m-item {
   position: absolute;
-  top: 50%;
-  right: max(1.25rem, calc((100% - var(--max)) / 2));
-  transform: translateY(-50%);
-  width: min(400px, 42%);
-  padding: 1.6rem 1.7rem;
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
+  top: 0;
+  left: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transform-origin: 50% 50%;
+  transition: transform var(--morph), opacity var(--morph), box-shadow var(--morph);
+  cursor: pointer;
+  will-change: transform;
 }
-.card-story h2 { font-size: 1.45rem; margin-bottom: 0.35rem; }
-.card-story p { color: var(--ink-soft); }
-.card-story p:last-child { margin-bottom: 0; }
-.card__step { font-size: 0.85rem; margin-bottom: 0.4rem; }
-.card__when { font-size: 0.92rem; font-weight: 500; color: var(--ink) !important; }
+.m-item .art, .m-item img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
 
-/* Overlays: counter, hint */
-.counter {
+.m-item.is-hero {
+  cursor: default;
+  z-index: 2;
+  box-shadow: 0 0 0 6px var(--bg), 0 24px 60px rgb(15 23 42 / 0.18);
+}
+/* mini states: rings are drawn thick because the element is scaled down */
+.m-item.is-past { box-shadow: 0 0 0 28px var(--accent); }
+.m-item.is-future { opacity: 0.45; box-shadow: 0 0 0 20px var(--line); }
+.m-item.is-future:hover, .m-item.is-past:hover { opacity: 1; }
+.m-item:focus-visible { outline: none; box-shadow: 0 0 0 36px var(--ink); }
+
+.no-anim .m-item, .no-anim #minimap line { transition: none; }
+
+/* Slide text: all slides stacked, the current one cross-fades in */
+.slide-text {
+  position: absolute;
+  left: max(20px, calc((100% - var(--max)) / 2));
+  top: 10%;
+  width: min(440px, 42%);
+  height: calc(90% - var(--text-bottom, 300px));
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.slide.is-before { transform: translateY(-16px); }
+.slide.is-current { opacity: 1; transform: none; transition-delay: 0.25s; }
+
+.slide h2 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+.slide p { color: var(--ink-soft); }
+.slide__step { font-size: 0.9rem; margin-bottom: 0.5rem; }
+.slide__when { font-weight: 500; color: var(--ink) !important; }
+.no-anim .slide { transition: none; }
+
+/* Counter and hint */
+.counter, .scroll-hint {
   position: absolute;
   bottom: 1rem;
-  left: max(1.25rem, calc((100% - var(--max)) / 2));
-  font-size: 0.9rem;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-soft);
-  background: var(--bg);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 0.2rem 0.7rem;
-}
-.scroll-hint {
-  position: absolute;
-  bottom: 1rem;
-  left: 50%;
-  transform: translateX(-50%);
   margin: 0;
   font-size: 0.9rem;
   color: var(--ink-soft);
@@ -86,68 +88,28 @@
   border-radius: 999px;
   padding: 0.2rem 0.8rem;
 }
+.counter {
+  left: max(20px, calc((100% - var(--max)) / 2));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.scroll-hint { right: max(20px, calc((100% - var(--max)) / 2)); }
 
-@media (max-width: 700px) {
-  .card-story {
-    top: auto;
-    bottom: 3.75rem;
-    left: 1rem;
-    right: 1rem;
+@media (max-width: 759px) {
+  .slide-text {
+    left: 16px;
+    right: 16px;
     width: auto;
-    transform: none;
-    padding: 1.2rem 1.3rem;
+    top: var(--text-top);
+    height: calc(100% - var(--text-top) - var(--text-bottom));
   }
-  .card-story h2 { font-size: 1.2rem; }
-  .card-story p { font-size: 0.97rem; }
-  .scroll-hint { left: auto; right: 1.25rem; transform: none; }
+  .slide h2 { font-size: 1.35rem; }
+  .slide p { font-size: 0.97rem; margin-bottom: 0.6em; }
+  .counter { left: 16px; }
+  .scroll-hint { right: 16px; }
 }
 
-/* Scenes: full-screen animated artwork (js/stickers.js), one per milestone, behind the graph */
-.scenes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.scene { position: absolute; inset: 0; opacity: 0; }
-.scene:not(.is-active) * { animation-play-state: paused; }
-
-.scene__art {
-  position: absolute;
-  width: min(78vmin, 680px);
-  aspect-ratio: 1;
-  opacity: 0.2;
-}
-.scene__art svg, .scene__art img { width: 100%; height: 100%; display: block; object-fit: contain; }
-@media (prefers-color-scheme: dark) { .scene__art { opacity: 0.28; } }
-
-/* big movements */
-.scene--fly { top: 4%; left: 0; animation: sc-fly 11s linear infinite; animation-delay: -4.5s; }
-@keyframes sc-fly { from { transform: translateX(-100%); } to { transform: translateX(100vw); } }
-
-.scene--swing { top: -14%; left: 50%; transform-origin: 50% 0; animation: sc-swing 4.5s ease-in-out infinite; }
-@keyframes sc-swing {
-  0%, 100% { transform: translateX(-50%) rotate(-9deg); }
-  50% { transform: translateX(-50%) rotate(9deg); }
-}
-
-.scene--rise { bottom: -10%; width: min(46vmin, 400px); animation: sc-rise 4.8s ease-in-out infinite; }
-.scene--rise0 { left: 8%; }
-.scene--rise1 { left: 38%; animation-delay: 1.4s; }
-.scene--rise2 { left: 66%; animation-delay: 2.8s; }
-@keyframes sc-rise {
-  0%, 100% { transform: translateY(70%) rotate(-12deg); }
-  45% { transform: translateY(-75%) rotate(14deg); }
-}
-
-.scene--drift { top: 50%; left: 50%; animation: sc-drift 14s ease-in-out infinite; }
-@keyframes sc-drift {
-  0%, 100% { transform: translate(-50%, -50%) rotate(-5deg) scale(1); }
-  50% { transform: translate(-44%, -56%) rotate(5deg) scale(1.06); }
-}
-
-.scene--pulse { top: 50%; left: 50%; animation: sc-pulse 3.2s ease-in-out infinite; }
-@keyframes sc-pulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); }
-  50% { transform: translate(-50%, -50%) scale(1.08); }
-}
-
-/* parts inside the artwork */
+/* Part animations inside the artwork (js/stickers.js) */
 .art [class^="st-"], .art [class*=" st-"] { transform-box: fill-box; transform-origin: center; }
 
 .st-hover { animation: st-hover 2.6s ease-in-out infinite; }
@@ -193,13 +155,14 @@
 .st-tick2 { animation-delay: 0.9s; }
 @keyframes st-tick { 0%, 10% { opacity: 0; transform: scale(0.4); } 22%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
+/* Only the hero animates; minis stay still */
+.m-item:not(.is-hero) .art * { animation-play-state: paused; }
+
 @media (prefers-reduced-motion: reduce) {
-  .scene *, .art * { animation: none !important; }
-  .scene--fly { transform: translateX(30vw); }
-  .scene--drift, .scene--pulse { transform: translate(-50%, -50%); }
-  .scene--swing { transform: translateX(-50%); }
+  .art * { animation: none !important; }
   .st-tick { opacity: 1; }
   .st-wa { opacity: 0; }
+  .m-item, .slide { transition: none; }
 }
 
 /* Plain list */
@@ -207,4 +170,3 @@
 .plain ul { padding-left: 1.2rem; }
 .plain li { margin-bottom: 0.75rem; color: var(--ink-soft); }
 .plain li strong { color: var(--ink); }
-
