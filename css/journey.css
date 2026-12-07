@@ -1,5 +1,5 @@
 /* ==========================================================================
-   journey.css — styles only for journey.html ("morph" slides through milestones)
+   journey.css — styles only for journey.html (side-scrolling run through milestones)
    ========================================================================== */
 
 /* The tall section creates the scroll distance; the stage stays pinned inside it */
@@ -12,74 +12,149 @@
   height: calc(100svh - 60px);
   overflow: hidden;
   background: var(--surface);
-  border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  --morph: 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+  --ground: 72px;                    /* height of the track strip */
+  --bot: 110px;                      /* robot height */
 }
 
-/* Mini graph edges */
-#minimap { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-#minimap line { stroke: var(--line); stroke-width: 2; transition: stroke 0.5s; }
-#minimap line.is-done { stroke: var(--accent); }
-
-/* One element per milestone, morphed between hero and mini positions */
-.m-item {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  transform-origin: 50% 50%;
-  transition: transform var(--morph), opacity var(--morph), box-shadow var(--morph);
-  cursor: pointer;
-  will-change: transform;
-}
-.m-item .art, .m-item img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
-
-.m-item.is-hero {
-  cursor: default;
-  z-index: 2;
-  box-shadow: 0 0 0 6px var(--bg), 0 24px 60px rgb(15 23 42 / 0.18);
-}
-/* mini states: rings are drawn thick because the element is scaled down */
-.m-item.is-past { box-shadow: 0 0 0 28px var(--accent); }
-.m-item.is-future { opacity: 0.45; box-shadow: 0 0 0 20px var(--line); }
-.m-item.is-future:hover, .m-item.is-past:hover { opacity: 1; }
-.m-item:focus-visible { outline: none; box-shadow: 0 0 0 36px var(--ink); }
-
-.no-anim .m-item, .no-anim #minimap line { transition: none; }
-
-/* Slide text: all slides stacked, the current one cross-fades in */
-.slide-text {
-  position: absolute;
-  left: max(20px, calc((100% - var(--max)) / 2));
-  top: 10%;
-  width: min(440px, 42%);
-  height: calc(90% - var(--text-bottom, 300px));
-}
-.slide {
+/* Far layer: a dot grid that drifts slower than the world, for depth */
+.far {
   position: absolute;
   inset: 0;
-  overflow: hidden;
-  opacity: 0;
-  transform: translateY(16px);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  background-image: radial-gradient(circle, rgb(27 34 48 / 0.09) 1.5px, transparent 1.6px);
+  background-size: 32px 32px;
+  pointer-events: none;
 }
-.slide.is-before { transform: translateY(-16px); }
-.slide.is-current { opacity: 1; transform: none; transition-delay: 0.25s; }
 
-.slide h2 { font-size: clamp(1.6rem, 3.2vw, 2.4rem); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
-.slide p { color: var(--ink-soft); }
-.slide__step { font-size: 0.9rem; margin-bottom: 0.5rem; }
-.slide__when { font-weight: 500; color: var(--ink) !important; }
-.no-anim .slide { transition: none; }
+/* The world: all panels side by side, slid sideways by journey.js */
+.world {
+  position: absolute;
+  inset: 0 auto 0 0;
+  display: flex;
+  will-change: transform;
+}
+
+.panel {
+  position: relative;
+  flex: none;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 2rem;
+  padding: 2rem max(20px, calc((100vw - var(--max)) / 2)) calc(var(--ground) + var(--bot) + 1.5rem);
+  background: hsl(var(--h) 75% 96% / 0.75);
+}
+.panel + .panel { box-shadow: inset 1px 0 0 hsl(var(--h) 40% 88%); }
+
+.panel__text { max-width: 30rem; }
+.panel__text h2 { font-size: clamp(1.6rem, 3.2vw, 2.5rem); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
+.panel__text p { color: var(--ink-soft); }
+.panel__step { font-size: 0.9rem; margin-bottom: 0.5rem; }
+.panel__when { font-weight: 500; color: var(--ink) !important; }
+
+.panel__art { justify-self: center; width: min(46vh, 34vw, 400px); aspect-ratio: 1; }
+.panel__art .art, .panel__art img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 6px var(--bg), 0 24px 60px rgb(15 23 42 / 0.14);
+}
+
+/* Ground track with a pad for each milestone */
+.track {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--ground);
+  background: var(--bg);
+  border-top: 3px solid var(--ink);
+  background-image: repeating-linear-gradient(90deg, var(--line) 0 18px, transparent 18px 44px);
+  background-size: 100% 3px;
+  background-position: 0 14px;
+  background-repeat: no-repeat;
+}
+
+.pad {
+  position: absolute;
+  top: -3px;
+  transform: translateX(-50%);
+  width: 76px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.pad::before {                     /* the slab the robot stands on */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 9px;
+  border-radius: 0 0 6px 6px;
+  background: var(--line);
+  transition: background 0.3s;
+}
+.pad span {
+  position: absolute;
+  left: 50%;
+  top: 18px;
+  transform: translateX(-50%);
+  min-width: 1.7rem;
+  padding: 0.05rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  transition: background 0.3s, color 0.3s;
+}
+.pad.is-visited::before { background: var(--accent); }
+.pad.is-current::before { background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+.pad.is-current span { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pad:hover span { color: var(--ink); }
+.pad:focus-visible { outline: none; }
+.pad:focus-visible span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* The robot: fixed in the middle of the screen, standing on the track */
+.runner {
+  position: absolute;
+  left: 50%;
+  bottom: var(--ground);
+  width: calc(var(--bot) * 0.75);
+  height: var(--bot);
+  margin-left: calc(var(--bot) * -0.375);
+  pointer-events: none;
+  z-index: 3;
+}
+.runner svg { width: 100%; height: 100%; overflow: visible; transition: transform 0.15s; }
+.runner.is-back svg { transform: scaleX(-1); }
+
+.runner .leg, .runner .arm { transform-box: view-box; }
+.runner .leg-a { transform-origin: 34.5px 57px; }
+.runner .leg-b { transform-origin: 26.5px 57px; }
+.runner .arm { transform-origin: 29.5px 40px; }
+
+.runner.is-running .leg-a, .runner.is-running .arm-b { animation: limb 0.36s ease-in-out infinite alternate; }
+.runner.is-running .leg-b, .runner.is-running .arm-a { animation: limb 0.36s ease-in-out infinite alternate-reverse; }
+.runner.is-running .bot { animation: bob 0.18s ease-in-out infinite alternate; }
+.runner:not(.is-running) .bot { animation: idle 2.4s ease-in-out infinite; }
+.runner .antenna { animation: st-blink 1.4s steps(1) infinite; }
+
+@keyframes limb { from { transform: rotate(35deg); } to { transform: rotate(-35deg); } }
+@keyframes bob { to { transform: translateY(-4px) rotate(4deg); } }
+@keyframes idle { 50% { transform: translateY(-1.5px); } }
 
 /* Counter and hint */
 .counter, .scroll-hint {
   position: absolute;
-  bottom: 1rem;
+  top: 1rem;
   margin: 0;
   font-size: 0.9rem;
   color: var(--ink-soft);
@@ -87,6 +162,7 @@
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 0.2rem 0.8rem;
+  z-index: 4;
 }
 .counter {
   left: max(20px, calc((100% - var(--max)) / 2));
@@ -95,16 +171,27 @@
 }
 .scroll-hint { right: max(20px, calc((100% - var(--max)) / 2)); }
 
+@media (prefers-color-scheme: dark) {
+  .far { background-image: radial-gradient(circle, rgb(255 255 255 / 0.07) 1.5px, transparent 1.6px); }
+  .panel { background: hsl(var(--h) 35% 15% / 0.55); }
+  .panel + .panel { box-shadow: inset 1px 0 0 hsl(var(--h) 25% 22%); }
+  .panel__art .art { box-shadow: 0 0 0 6px var(--bg), 0 24px 60px rgb(0 0 0 / 0.4); }
+}
+
 @media (max-width: 759px) {
-  .slide-text {
-    left: 16px;
-    right: 16px;
-    width: auto;
-    top: var(--text-top);
-    height: calc(100% - var(--text-top) - var(--text-bottom));
+  .stage { --ground: 60px; --bot: 84px; }
+  .panel {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 1rem;
+    padding: 3.5rem 16px calc(var(--ground) + var(--bot) + 0.75rem);
   }
-  .slide h2 { font-size: 1.35rem; }
-  .slide p { font-size: 0.97rem; margin-bottom: 0.6em; }
+  .panel__art { grid-row: 1; width: min(42vw, 22vh); }
+  .panel__text { overflow: hidden; }
+  .panel__text h2 { font-size: 1.35rem; }
+  .panel__text p { font-size: 0.95rem; margin-bottom: 0.55em; }
+  .panel__step { display: none; }
   .counter { left: 16px; }
   .scroll-hint { right: 16px; }
 }
@@ -155,14 +242,13 @@
 .st-tick2 { animation-delay: 0.9s; }
 @keyframes st-tick { 0%, 10% { opacity: 0; transform: scale(0.4); } 22%, 85% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-/* Only the hero animates; minis stay still */
-.m-item:not(.is-hero) .art * { animation-play-state: paused; }
+/* Only the current milestone's drawing animates */
+.panel:not(.is-current) .art * { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .art * { animation: none !important; }
+  .art *, .runner * { animation: none !important; }
   .st-tick { opacity: 1; }
   .st-wa { opacity: 0; }
-  .m-item, .slide { transition: none; }
 }
 
 /* Plain list */

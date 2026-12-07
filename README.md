@@ -13,7 +13,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 | Home | `index.html` | Profile photo and a short intro |
 | About | `about.html` | Education, activities, skills |
 | Projects | `projects.html` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
-| Journey | `journey.html` | My path as morphing slides: an interactive resume (bonus) |
+| Journey | `journey.html` | My path as a side-scrolling run, one full-screen panel per milestone: an interactive resume (bonus) |
 
 ## Structure
 
@@ -28,7 +28,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 │   ├── main.js        # mobile menu toggle, footer year
 │   ├── journey-data.js # nodes, edges and text of the journey graph
 │   ├── stickers.js    # animated SVG artwork for each milestone
-│   └── journey.js     # morph slides: layout, scroll steps and the mini map
+│   └── journey.js     # side-scrolling world, track pads and the running robot
 └── assets/images/     # photos, screenshots, favicon
 ```
 
@@ -36,16 +36,13 @@ The nav bar and footer are defined once in `js/layout.js`, so changing a link th
 
 ## The journey page
 
-My path into computer science told as slides with a morph transition, like PowerPoint's
-Morph. Every milestone is one element (an animated SVG drawing) that stays on screen the whole
-time. On each slide the current milestone is large on the right, next to its story, and all
-the others sit small in a mini graph of my journey in the corner, with their connections drawn
-in. Scrolling one step moves to the next slide: the big milestone shrinks and flies back to its
-place in the mini graph while the next one grows out of the graph into the spotlight, and the
-text cross-fades. This is done with CSS transitions on each element's position and size. The
-drawings (a drone, a WA verdict flipping to AC, a swinging silver medal and so on) are drawn in
-code, so no downloaded GIFs are needed. Clicking a milestone in the mini graph jumps to it, and
-a plain-list version is available too.
+My path into computer science as a small side-scroller. Every milestone is its own
+full-screen panel with its story and an animated drawing (a drone, a WA verdict flipping to
+AC, a swinging silver medal and so on, all drawn in code as SVG). The panels sit side by side
+above a ground track with a numbered pad for each milestone. Scrolling down slides the world
+sideways while a little robot runs along the track; it turns around when you scroll back and
+stops on each pad so the milestone can be read. Clicking a pad jumps to that milestone, and a
+plain-list version is available too.
 
 ## Running locally
 
