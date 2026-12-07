@@ -287,6 +287,8 @@ img { max-width: 100%; display: block; }
 .hero__photo {
   aspect-ratio: 4 / 5;
   width: 100%;
+  height: auto;
+  align-self: center;             /* don't stretch to the height of the text column */
   object-fit: cover;
   border-radius: var(--radius);
   border: 1px solid var(--line);
@@ -336,6 +338,15 @@ img { max-width: 100%; display: block; }
   padding: 2.25rem 0;
   border-top: 1px solid var(--line);
 }
+.project--text .project__body { grid-column: 2; }   /* no media: line up with the others */
+.project__media iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--surface);
+}
 .project__media img {
   width: 100%;
   aspect-ratio: 16 / 10;
@@ -356,6 +367,7 @@ img { max-width: 100%; display: block; }
 
 @media (max-width: 760px) {
   .project { grid-template-columns: 1fr; }
+  .project--text .project__body { grid-column: auto; }
 }
 
 /* 10. Utilities ------------------------------------------------------------ */
