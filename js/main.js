@@ -55,10 +55,16 @@ if (lightboxLinks.length && window.HTMLDialogElement) {
   lightboxLinks.forEach((a) => a.addEventListener("click", (e) => {
     const thumb = a.querySelector("img");
     const label = thumb ? thumb.alt : "";
-    if (a.dataset.yt) {
-      // The YouTube player needs a web address; opened from a file it fails (error 153),
-      // so there the link just opens YouTube as normal.
-      if (!location.protocol.startsWith("http")) return;
+    if (a.dataset.yt && !location.protocol.startsWith("http")) {
+      // Opened as a file (file://) the YouTube player refuses to load (error 153),
+      // so show the thumbnail with a button to watch it on YouTube instead.
+      body.innerHTML = `<div class="lightbox__offline">
+          <img src="${thumb.src}" alt="${label}" draggable="false">
+          <p>Videos play here on the live site. Opened as a local file, YouTube won't play them.</p>
+          <a class="btn btn--primary" href="${a.href}" target="_blank" rel="noopener">Watch on YouTube</a>
+        </div>`;
+      box.classList.remove("lightbox--video");
+    } else if (a.dataset.yt) {
       const frame = document.createElement("iframe");
       frame.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1`;
       frame.title = label;
@@ -78,7 +84,7 @@ if (lightboxLinks.length && window.HTMLDialogElement) {
     e.preventDefault();
     box.showModal();
   }));
-  box.addEventListener("click", (e) => { if (!e.target.closest("iframe")) box.close(); });
+  box.addEventListener("click", (e) => { if (!e.target.closest("iframe, .lightbox__offline a")) box.close(); });
   box.addEventListener("close", () => { if (!box.open) body.replaceChildren(); });   // stops the video
 }
 

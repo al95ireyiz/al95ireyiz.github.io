@@ -419,6 +419,9 @@ img, svg.art {                       /* not draggable or selectable */
   background: #000;
   box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
 }
+.lightbox__offline { display: grid; justify-items: center; gap: 0.9rem; text-align: center; color: #fff; }
+.lightbox__offline img { max-height: 60vh; }
+.lightbox__offline p { margin: 0; max-width: 46ch; }
 .lightbox img {
   max-width: 94vw;
   max-height: 92vh;
