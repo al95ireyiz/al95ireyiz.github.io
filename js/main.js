@@ -88,6 +88,17 @@ if (lightboxLinks.length && window.HTMLDialogElement) {
   box.addEventListener("close", () => { if (!box.open) body.replaceChildren(); });   // stops the video
 }
 
+// Opened as files (file://), a folder link like ../about/ would show a folder listing,
+// so point it at the folder's index.html. On the real site the server does this itself.
+if (location.protocol === "file:") {
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a || a.target === "_blank" || a.protocol !== "file:" || !a.pathname.endsWith("/")) return;
+    e.preventDefault();
+    location.href = a.pathname + "index.html" + a.hash;
+  });
+}
+
 // Footer year
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();

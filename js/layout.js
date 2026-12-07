@@ -27,29 +27,33 @@ const ICONS = {
     '<svg viewBox="0 0 24 24" aria-hidden="true" class="icon-sun"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>',
 };
 
+// Each page lives in its own folder (home/index.html is served as /home/),
+// so the addresses read al95ireyiz.github.io/about/ instead of about.html.
 const PAGES = [
-  { href: "index.html", label: "Home" },
-  { href: "about.html", label: "About" },
-  { href: "projects.html", label: "Projects" },
-  { href: "journey.html", label: "Journey" },
-  { href: "resume.html", label: "Résumé" },
+  { href: "home/", label: "Home" },
+  { href: "about/", label: "About" },
+  { href: "projects/", label: "Projects" },
+  { href: "journey/", label: "Journey" },
+  { href: "resume/", label: "Résumé" },
 ];
+const ROOT = "../";   // every page is one folder deep
 
 function currentPage() {
-  const file = location.pathname.split("/").pop();
-  return file === "" ? "index.html" : file;
+  const parts = location.pathname.split("/").filter(Boolean);
+  if (parts[parts.length - 1] === "index.html") parts.pop();
+  return `${parts.pop()}/`;
 }
 
 function renderHeader() {
   const here = currentPage();
   const items = PAGES.map(
     (p) =>
-      `<li><a href="${p.href}"${p.href === here ? ' aria-current="page"' : ""}>${p.label}</a></li>`
+      `<li><a href="${ROOT}${p.href}"${p.href === here ? ' aria-current="page"' : ""}>${p.label}</a></li>`
   ).join("");
 
   return `
     <nav class="nav container" aria-label="Main">
-      <a class="nav__brand" href="index.html">Ali<span>.</span></a>
+      <a class="nav__brand" href="${ROOT}home/">Ali<span>.</span></a>
       <button class="nav__toggle" aria-expanded="false" aria-controls="nav-menu">
         <span class="sr-only">Open menu</span><span class="nav__bar"></span>
       </button>

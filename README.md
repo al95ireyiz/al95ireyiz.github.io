@@ -10,17 +10,18 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 
 | Page | File | What's on it |
 |------|------|--------------|
-| Home | `index.html` | Profile photo and a short intro |
-| About | `about.html` | Education, activities, skills |
-| Projects | `projects.html` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
-| Journey | `journey.html` | Steer a robot with W A S D through the graph of my milestones, one full screen each: an interactive resume (bonus) |
-| Résumé | `resume.html` | A one-page résumé with a Print / Save as PDF button |
+| Home | `home/` | Profile photo and a short intro |
+| About | `about/` | Education, activities, skills |
+| Projects | `projects/` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
+| Journey | `journey/` | Steer a robot with W A S D through the graph of my milestones, one full screen each: an interactive resume (bonus) |
+| Résumé | `resume/` | A one-page résumé with a Print / Save as PDF button |
 
 ## Structure
 
 ```
 .
-├── index.html, about.html, projects.html, journey.html, resume.html
+├── home/, about/, projects/, journey/, resume/   # one folder per page, each with an index.html
+├── index.html, about.html, …  # redirects from the root and the old .html addresses
 ├── css/
 │   ├── style.css      # global styles (nav, footer, layout, page sections, hovers, transitions)
 │   ├── art.css        # animations for the SVG drawings in the journey game
@@ -37,6 +38,10 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 ```
 
 The nav bar and footer are defined once in `js/layout.js`, so changing a link there updates every page.
+
+Each page sits in its own folder so the addresses are clean: `al95ireyiz.github.io/about/` rather
+than `about.html`. GitHub Pages serves a folder's `index.html` automatically; the site root and the
+old `.html` addresses redirect to the new ones, so older links keep working.
 
 ## Site-wide features
 

@@ -1,6 +1,6 @@
 /* ==========================================================================
    art.css — animations for the SVG drawings in js/stickers.js
-   Used by journey.html and about.html.
+   Used by journey/ and about/.
    ========================================================================== */
 
 .art [class^="st-"], .art [class*=" st-"] { transform-box: fill-box; transform-origin: center; }

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Journey | Ali Suleymanzade</title>
+  <meta name="description" content="Ali's path into computer science, explored by steering a robot through a graph of milestones.">
+  <link rel="canonical" href="https://al95ireyiz.github.io/journey/">
+  <link rel="icon" href="../assets/images/favicon.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ali Suleymanzade">
+  <meta property="og:title" content="Journey | Ali Suleymanzade">
+  <meta property="og:description" content="Ali's path into computer science, explored by steering a robot through a graph of milestones.">
+  <meta property="og:url" content="https://al95ireyiz.github.io/journey/">
+  <meta property="og:image" content="https://al95ireyiz.github.io/assets/images/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="../js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/art.css">
+  <link rel="stylesheet" href="../css/journey.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <div class="game-screen">
+    <section class="game-head container">
+      <h1>My journey</h1>
+      <p>
+        My path as a graph, one milestone per screen. Steer the robot with W A S D or the arrow
+        keys, jump with Space, find every milestone and collect the AC coins. Click a numbered pad to walk there, or press Show me around.
+      </p>
+    </section>
+
+    <section class="tour" id="tour">
+      <div class="stage" id="stage">
+        <div class="far" id="far" aria-hidden="true"></div>
+        <div class="world" id="world">
+          <svg class="routes" id="routes" aria-hidden="true"></svg>
+        </div>
+        <div class="runner" id="runner" aria-hidden="true">
+          <svg viewBox="0 0 60 80">
+            <g class="bot">
+              <rect class="arm arm-b" x="26" y="38" width="7" height="18" rx="3.5" fill="#1d3bb0"/>
+              <rect class="leg leg-b" x="23" y="55" width="7" height="21" rx="3.5" fill="#1b2230"/>
+              <rect class="leg leg-a" x="31" y="55" width="7" height="21" rx="3.5" fill="#2a3346"/>
+              <rect x="16" y="35" width="28" height="23" rx="7" fill="#2952e3"/>
+              <circle class="chest" cx="30" cy="46" r="3" fill="#ffd166"/>
+              <line x1="30" y1="4" x2="30" y2="11" stroke="#1b2230" stroke-width="2.5" stroke-linecap="round"/>
+              <circle class="antenna" cx="30" cy="4" r="3.2" fill="#ff6b6b"/>
+              <rect x="12" y="10" width="36" height="25" rx="9" fill="#2952e3"/>
+              <rect x="17" y="16" width="27" height="12" rx="6" fill="#0e1420"/>
+              <circle class="eye" cx="29" cy="22" r="2.4" fill="#7df0ff"/>
+              <circle class="eye" cx="38" cy="22" r="2.4" fill="#7df0ff"/>
+              <rect class="arm arm-a" x="26" y="38" width="7" height="18" rx="3.5" fill="#4a6cf0"/>
+            </g>
+          </svg>
+        </div>
+        <div class="status">
+          <p class="counter" id="counter" aria-live="polite"></p>
+          <p class="counter score" id="score" title="AC coins collected"></p>
+        </div>
+        <div class="tools">
+          <button type="button" id="tour-btn" aria-pressed="false" aria-label="Show me around"></button>
+          <button type="button" id="sound-btn" aria-pressed="false" aria-label="Sound"></button>
+          <button type="button" id="reset-btn" aria-label="Start over"><span class="t-long">Start over</span><span class="t-short" aria-hidden="true">↺</span></button>
+        </div>
+        <p class="hint" id="hint">Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys, jump with <kbd>Space</kbd></p>
+        <div class="dpad" id="dpad">
+          <button type="button" data-dir="U" aria-label="Move up">↑</button>
+          <button type="button" data-dir="L" aria-label="Move left">←</button>
+          <button type="button" data-dir="D" aria-label="Move down">↓</button>
+          <button type="button" data-dir="R" aria-label="Move right">→</button>
+          <button type="button" data-dir="J" class="dpad__jump" aria-label="Jump">Jump</button>
+        </div>
+        <svg class="overview" id="overview" aria-hidden="true"></svg>
+      </div>
+    </section>
+    </div>
+
+    <section class="section container plain">
+      <details>
+        <summary>Read it as a plain list instead</summary>
+        <ul id="plain-list"></ul>
+      </details>
+      <noscript><p>This page needs JavaScript. The same information is on the <a href="../about/">About page</a>.</p></noscript>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="../js/layout.js"></script>
+  <script src="../js/main.js"></script>
+  <script src="../js/journey-data.js"></script>
+  <script src="../js/stickers.js"></script>
+  <script src="../js/journey.js"></script>
+</body>
+</html>

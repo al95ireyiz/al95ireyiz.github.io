@@ -94,7 +94,7 @@ const NODES = [
     text: [
       "A programming judge in the spirit of eolymp and USACO, aimed at higher quality problems. I plan to apply for funding so anyone can use it for free.",
     ],
-    link: { href: "projects.html#online-judge", label: "Read more on the Projects page" },
+    link: { href: "../projects/#online-judge", label: "Read more on the Projects page" },
   },
 ];
 
