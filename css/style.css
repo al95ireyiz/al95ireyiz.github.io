@@ -409,6 +409,16 @@ img, svg.art {                       /* not draggable or selectable */
 .lightbox::backdrop { background: rgb(8 12 20 / 0.82); backdrop-filter: blur(3px); }
 .lightbox[open] { animation: lightbox-in 0.25s ease-out; }
 @keyframes lightbox-in { from { opacity: 0; transform: scale(0.96); } }
+.lightbox--video { cursor: default; }
+.lightbox iframe {
+  display: block;
+  width: min(94vw, 150vh);
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 6px;
+  background: #000;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.5);
+}
 .lightbox img {
   max-width: 94vw;
   max-height: 92vh;
@@ -434,7 +444,8 @@ img, svg.art {                       /* not draggable or selectable */
   box-shadow: 0 4px 14px rgb(0 0 0 / 0.3);
 }
 @media (max-width: 640px) { .lightbox__close { top: 6px; right: 6px; } }
-.story-head__art { cursor: zoom-in; }
+.story-head__art, .shot { cursor: zoom-in; }
+.shot { display: block; }
 
 /* 9. Page: projects -------------------------------------------------------- */
 .projects { display: grid; }

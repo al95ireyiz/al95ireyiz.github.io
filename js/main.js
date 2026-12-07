@@ -15,22 +15,6 @@ if (toggle && menu) {
   });
 }
 
-// YouTube videos: show the thumbnail, and only load the player when clicked.
-// Opened from a file (no web address) the player can't run, so the link just opens YouTube.
-document.querySelectorAll("a.video[data-yt]").forEach((link) => {
-  link.addEventListener("click", (e) => {
-    if (!location.protocol.startsWith("http")) return;
-    e.preventDefault();
-    const frame = document.createElement("iframe");
-    frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.yt}?autoplay=1`;
-    frame.title = link.querySelector("img").alt;
-    frame.allow = "autoplay; encrypted-media; picture-in-picture";
-    frame.allowFullscreen = true;
-    frame.referrerPolicy = "strict-origin-when-cross-origin";
-    link.replaceWith(frame);
-  });
-});
-
 // Light / dark toggle (theme.js does the work and remembers the choice)
 const themeBtn = document.querySelector(".theme-toggle");
 function labelThemeButton() {
@@ -58,23 +42,44 @@ document.addEventListener("contextmenu", (e) => {
   if (e.target.closest && e.target.closest("img, svg.art, .hero__frame, .video")) e.preventDefault();
 });
 
-// Lightbox: links marked data-lightbox open their picture on top of the page
-const lightboxLinks = document.querySelectorAll("a[data-lightbox]");
+// Lightbox: pictures (a[data-lightbox]) and YouTube videos (a.video[data-yt])
+// open on top of the page instead of in a new tab. Click outside, × or Esc closes it.
+const lightboxLinks = document.querySelectorAll("a[data-lightbox], a.video[data-yt]");
 if (lightboxLinks.length && window.HTMLDialogElement) {
   const box = document.createElement("dialog");
   box.className = "lightbox";
-  box.innerHTML = '<button class="lightbox__close" type="button" aria-label="Close">&times;</button><img alt="">';
+  box.innerHTML = '<button class="lightbox__close" type="button" aria-label="Close">&times;</button><div class="lightbox__body"></div>';
   document.body.appendChild(box);
-  const boxImg = box.querySelector("img");
-  boxImg.setAttribute("draggable", "false");
+  const body = box.querySelector(".lightbox__body");
+
   lightboxLinks.forEach((a) => a.addEventListener("click", (e) => {
+    const thumb = a.querySelector("img");
+    const label = thumb ? thumb.alt : "";
+    if (a.dataset.yt) {
+      // The YouTube player needs a web address; opened from a file it fails (error 153),
+      // so there the link just opens YouTube as normal.
+      if (!location.protocol.startsWith("http")) return;
+      const frame = document.createElement("iframe");
+      frame.src = `https://www.youtube-nocookie.com/embed/${a.dataset.yt}?autoplay=1`;
+      frame.title = label;
+      frame.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = "strict-origin-when-cross-origin";
+      body.replaceChildren(frame);
+      box.classList.add("lightbox--video");
+    } else {
+      const img = document.createElement("img");
+      img.src = a.href;
+      img.alt = label;
+      img.draggable = false;
+      body.replaceChildren(img);
+      box.classList.remove("lightbox--video");
+    }
     e.preventDefault();
-    const img = a.querySelector("img");
-    boxImg.src = a.href;
-    boxImg.alt = img ? img.alt : "";
     box.showModal();
   }));
-  box.addEventListener("click", () => box.close());   // click anywhere (or Esc) to close
+  box.addEventListener("click", (e) => { if (!e.target.closest("iframe")) box.close(); });
+  box.addEventListener("close", () => { if (!box.open) body.replaceChildren(); });   // stops the video
 }
 
 // Footer year
