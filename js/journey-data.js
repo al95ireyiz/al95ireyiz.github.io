@@ -54,6 +54,13 @@ const NODES = [
     title: "ADA University",
     text: [
       "I applied to ADA University after school and was accepted with my NOI silver medal.",
+    ],
+  },
+  {
+    id: "icpc", sticker: "balloons", label: ["ICPC"], x: 230, y: 520,
+    title: "ICPC semifinals",
+    when: "Now",
+    text: [
       "I'm now an ICPC semifinals participant at ADA University.",
     ],
   },
@@ -99,6 +106,7 @@ const EDGES = [
   ["noi", "ada"],
   ["noi", "teaching"],
   ["ada", "holberton"],
+  ["ada", "icpc"],
   ["ada", "uk"],
   ["teaching", "judge"],
 ];

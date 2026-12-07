@@ -89,6 +89,16 @@ const STICKERS = {
       </g>
     </g>`,
 
+  // ICPC teams get a balloon for every problem they solve
+  balloons: `${BG}
+    ${[[40, 52, "#e5484d", "st-hover"], [62, 40, "#2952e3", "st-fly"], [84, 54, "#f5b301", "st-hover"]].map(([x, y, c, cls]) => `
+      <g class="${cls}">
+        <path d="M${x} ${y + 16} Q${x - 4} ${y + 34} ${60} 100" stroke="#9aa3b2" stroke-width="1.5" fill="none"/>
+        <ellipse cx="${x}" cy="${y}" rx="13" ry="16" fill="${c}"/>
+        <path d="M${x - 3} ${y + 18} L${x + 3} ${y + 18} L${x} ${y + 14} Z" fill="${c}"/>
+        <ellipse cx="${x - 5}" cy="${y - 6}" rx="3" ry="5" fill="#fff" opacity="0.45"/>
+      </g>`).join("")}`,
+
   tests: `${BG}
     <rect x="26" y="20" width="68" height="80" rx="8" fill="#fff" stroke="#d6dbe4" stroke-width="2"/>
     ${[0, 1, 2].map((i) => {
