@@ -14,18 +14,21 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 | About | `about.html` | Education, activities, skills |
 | Projects | `projects.html` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
 | Journey | `journey.html` | Steer a robot with W A S D through the graph of my milestones, one full screen each: an interactive resume (bonus) |
+| Résumé | `resume.html` | A one-page résumé with a Print / Save as PDF button |
 
 ## Structure
 
 ```
 .
-├── index.html, about.html, projects.html, journey.html
+├── index.html, about.html, projects.html, journey.html, resume.html
 ├── css/
-│   ├── style.css      # global styles (nav, footer, layout, page sections)
-│   └── journey.css    # styles used only by journey.html
+│   ├── style.css      # global styles (nav, footer, layout, page sections, hovers, transitions)
+│   ├── journey.css    # styles used only by journey.html
+│   └── resume.css     # résumé sheet and its print layout
 ├── js/
+│   ├── theme.js       # light/dark theme: follows the device, toggle remembers a choice
 │   ├── layout.js      # injects the shared nav bar + footer into every page
-│   ├── main.js        # mobile menu toggle, footer year
+│   ├── main.js        # menu, theme toggle, click-to-play videos, image protection, footer year
 │   ├── journey-data.js # nodes, edges and text of the journey graph
 │   ├── stickers.js    # animated SVG artwork for each milestone
 │   └── journey.js     # graph world, W A S D movement on its routes, overview map
@@ -33,6 +36,20 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 ```
 
 The nav bar and footer are defined once in `js/layout.js`, so changing a link there updates every page.
+
+## Site-wide features
+
+- **Light and dark theme.** It follows the device setting by default; the moon/sun button in the
+  nav bar switches it and remembers the choice (`js/theme.js` runs in `<head>` so there is no flash).
+- **Page transitions.** A soft cross-fade between pages using CSS view transitions, with a simple
+  fade-in for browsers that don't support them.
+- **Hover animations.** Nav underlines that grow, buttons that lift, timeline items that slide,
+  project images that zoom.
+- **Link previews.** Open Graph tags give each page a title, description and preview image
+  (`assets/images/og-image.jpg`, a screenshot of the Journey page) when the link is shared.
+- **Printable résumé.** `resume.html` prints as a single A4 page.
+- **Images** can't be dragged out or saved with right-click (screenshots are still possible).
+- **Respects reduced motion.** With "reduce motion" turned on, animations and transitions are switched off.
 
 ## The journey page
 
@@ -43,8 +60,8 @@ milestones would land on the same screen, which keeps the roads short. On wide s
 cell is only as wide as its content needs, so the roads stay short there too. Every edge becomes a route, a track along the parent's
 ground and then a ladder down into the child's screen. You steer a little robot with W A S D
 or the arrow keys (or the on-screen buttons on a phone): it can only move along the routes,
-running on tracks and climbing ladders, and the camera follows it. Space (or the Jump button)
-makes it jump, just for fun. Wherever roads split there
+running on tracks and climbing ladders, and the camera follows it, leaving little dust puffs
+behind. Space (or the Jump button) makes it jump, just for fun. Wherever roads split there
 is a road sign pointing to the nearest milestone in each direction. Reaching a milestone's pad
 counts it as found, and the goal is to find them all. Every road also has an "AC" coin to
 collect. Progress is saved in the browser (localStorage), so found milestones and coins stay

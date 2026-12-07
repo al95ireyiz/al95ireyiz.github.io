@@ -31,6 +31,33 @@ document.querySelectorAll("a.video[data-yt]").forEach((link) => {
   });
 });
 
+// Light / dark toggle (theme.js does the work and remembers the choice)
+const themeBtn = document.querySelector(".theme-toggle");
+function labelThemeButton() {
+  if (!themeBtn || !window.getTheme) return;
+  const next = getTheme() === "dark" ? "light" : "dark";
+  themeBtn.setAttribute("aria-label", `Switch to ${next} mode`);
+  themeBtn.title = `Switch to ${next} mode`;
+}
+if (themeBtn && window.setTheme) {
+  themeBtn.addEventListener("click", () => setTheme(getTheme() === "dark" ? "light" : "dark"));
+  document.addEventListener("themechange", labelThemeButton);
+  labelThemeButton();
+}
+
+// Pictures can't be dragged out or saved with right-click.
+// (Nothing on the web can stop screenshots; this just removes the easy ways.)
+function protectImages(root) {
+  root.querySelectorAll("img, svg.art").forEach((img) => img.setAttribute("draggable", "false"));
+}
+protectImages(document);
+document.addEventListener("dragstart", (e) => {
+  if (e.target.closest && e.target.closest("img, svg.art")) e.preventDefault();
+});
+document.addEventListener("contextmenu", (e) => {
+  if (e.target.closest && e.target.closest("img, svg.art, .hero__frame, .video")) e.preventDefault();
+});
+
 // Footer year
 const year = document.getElementById("year");
 if (year) year.textContent = new Date().getFullYear();

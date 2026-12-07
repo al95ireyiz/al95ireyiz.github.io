@@ -24,18 +24,30 @@
   --max: 1040px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1420;
-    --surface: #151c2a;
-    --ink: #e7ebf2;
-    --ink-soft: #9aa4b5;
-    --line: #253043;
-    --accent: #7d9bff;
-    --accent-ink: #0e1420;
-    --todo-bg: #3a3014;
-    --todo-line: #a17d22;
-  }
+:root { color-scheme: light; }
+
+/* Dark theme: js/theme.js sets data-theme from the device setting or the toggle */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1420;
+  --surface: #151c2a;
+  --ink: #e7ebf2;
+  --ink-soft: #9aa4b5;
+  --line: #253043;
+  --accent: #7d9bff;
+  --accent-ink: #0e1420;
+  --todo-bg: #3a3014;
+  --todo-line: #a17d22;
+}
+
+/* Page transitions: a soft cross-fade between pages (where the browser supports it) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: 0.22s ease both page-out; }
+::view-transition-new(root) { animation: 0.32s ease both page-in; }
+@keyframes page-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } }
+@supports not (view-transition-name: none) {
+  main { animation: page-in 0.35s ease both; }
 }
 
 /* 2. Base ------------------------------------------------------------------ */
@@ -76,6 +88,12 @@ a { color: var(--accent); text-underline-offset: 3px; }
 a:hover { text-decoration-thickness: 2px; }
 
 img { max-width: 100%; display: block; }
+img, svg.art {                       /* not draggable or selectable */
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;       /* no "save image" on long-press in iOS Safari */
+}
 
 :focus-visible {
   outline: 2px solid var(--accent);
@@ -425,6 +443,85 @@ img { max-width: 100%; display: block; }
   white-space: nowrap;
 }
 
+/* 11. Theme toggle, footer contact --------------------------------------------- */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, transform 0.3s;
+}
+.theme-toggle svg { width: 18px; height: 18px; }
+.theme-toggle:hover { color: var(--accent); border-color: var(--accent); transform: rotate(-20deg); }
+.theme-toggle .icon-sun { display: none; }
+[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+
+.footer__contact a { font-weight: 600; }
+
+/* 12. Hover animations -------------------------------------------------------- */
+.nav__menu a:not(.nav__icon) { position: relative; }
+.nav__menu a:not(.nav__icon)::after {           /* underline that grows from the left */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -4px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.25s ease;
+}
+.nav__menu a:not(.nav__icon):hover::after,
+.nav__menu a[aria-current="page"]::after { transform: scaleX(1); }
+.nav__menu a[aria-current="page"] { box-shadow: none; }
+
+.nav__brand span { display: inline-block; transition: transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.nav__brand:hover span { transform: translateY(-5px); }
+
+.nav__icon svg, .footer__links svg { transition: transform 0.3s ease; }
+.nav__icon:hover svg, .footer__links a:hover svg { transform: rotate(-10deg) scale(1.12); }
+
+.btn { transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in srgb, var(--accent) 28%, transparent); }
+.btn:active { transform: translateY(0); }
+
+.tag { transition: color 0.2s, border-color 0.2s, transform 0.2s; }
+.skills .tag:hover { color: var(--accent); border-color: var(--accent); transform: translateY(-2px); }
+
+.quick-facts > * { position: relative; padding-top: 0.75rem; }
+.quick-facts > *::before {                       /* accent line that grows on hover */
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 28px;
+  height: 3px;
+  background: var(--accent);
+  transition: width 0.35s ease;
+}
+.quick-facts > *:hover::before { width: 100%; }
+
+.timeline li { transition: transform 0.25s ease; }
+.timeline li:hover { transform: translateX(6px); }
+.timeline li:hover h3 { color: var(--accent); }
+
+.project__media { border-radius: var(--radius); overflow: hidden; }
+.project__media > img { transition: transform 0.4s ease; }
+.project:hover .project__media > img { transform: scale(1.04); }
+.project h2 { transition: color 0.2s; }
+.project:hover h2 { color: var(--accent); }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  main { animation: none !important; }
 }

@@ -354,8 +354,27 @@
     play("jump");
   }
   runner.addEventListener("animationend", (e) => {
-    if (e.target === runner) runner.classList.remove("is-jumping");
+    if (e.target !== runner) return;
+    runner.classList.remove("is-jumping");
+    if (!S.b || dirOf(S.a, S.b) === "L" || dirOf(S.a, S.b) === "R") {   // landing dust, not on ladders
+      const P = robotPos();
+      puff(P.x - 16, P.y, -16);
+      puff(P.x + 16, P.y, 16);
+    }
   });
+
+  // run trail: a little dust puff left behind on the track
+  function puff(x, y, drift) {
+    if (reducedMotion) return;
+    const el = document.createElement("span");
+    el.className = "puff";
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.setProperty("--drift", `${drift}px`);
+    world.appendChild(el);
+    el.addEventListener("animationend", () => el.remove());
+  }
+  let lastPuff = 0;
 
   addEventListener("keydown", (e) => {
     if (e.key === " " && !e.ctrlKey && !e.metaKey && stageInView()
@@ -595,6 +614,11 @@
       runner.classList.toggle("is-running", moving && !climbing);
       runner.classList.toggle("is-climbing", climbing);
       if (moving && !climbing) runner.classList.toggle("is-back", dx < 0);
+      if (moving && !climbing && t - lastPuff > 75 && !runner.classList.contains("is-jumping")) {
+        lastPuff = t;
+        const back = dx < 0 ? 1 : -1;
+        puff(P.x + back * 18, P.y, back * (10 + Math.random() * 14));
+      }
     }
     lastP = P;
 
