@@ -432,9 +432,6 @@ img, svg.art {                       /* not draggable or selectable */
 }
 .rating-card__title { font-weight: 600; }
 .rating-card__max { font-size: 0.9rem; color: var(--ink-soft); }
-.rating-card__rank { font-size: 1rem; }
-.rating-card__rank strong { font-size: 1.15em; color: var(--rating-color); font-variant-numeric: tabular-nums; }
-[data-theme="dark"] .rating-card__rank strong { color: color-mix(in srgb, var(--rating-color) 65%, white); }
 
 /* The big version: a scoreboard high up on Home and About */
 .scoreboard h2 { margin-bottom: 0.25rem; }
