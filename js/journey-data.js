@@ -61,7 +61,7 @@ const NODES = [
     title: "ICPC: on to the semifinals",
     when: "Autumn 2026",
     text: [
-      "I compete in the ICPC for ADA University and have qualified for the semifinals, which take place next year.",
+      "I compete in the ICPC for ADA University and have qualified for the semifinals in December 2026.",
       "2026 ICPC Azerbaijan Qualification: Highest Honor, and a Second Award with my team. 2026 ICPC Azerbaijan Regional Contest: Second Award.",
     ],
   },
