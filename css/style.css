@@ -433,8 +433,11 @@ img, svg.art {                       /* not draggable or selectable */
 .rating-card__title { font-weight: 600; }
 .rating-card__max { font-size: 0.9rem; color: var(--ink-soft); }
 
-/* The big version: a scoreboard high up on Home and About */
+/* The big version: a scoreboard high up on Home and About, centred */
 .scoreboard h2 { margin-bottom: 0.25rem; }
+.scoreboard > h2,
+.scoreboard > .section-note { text-align: center; }
+.ratings--big .rating-card a { justify-items: center; text-align: center; }
 .ratings--big { gap: 1.25rem; }
 .ratings--big .rating-card a {
   padding: 1.5rem 1.6rem 1.4rem;
@@ -513,8 +516,14 @@ img, svg.art {                       /* not draggable or selectable */
   gap: clamp(1.5rem, 4vw, 3rem);
   padding: 2.25rem 0;
   border-top: 1px solid var(--line);
+  align-items: center;                 /* text sits level with the video beside it */
 }
-.project--text .project__body { grid-column: 2; }   /* no media: line up with the others */
+/* Projects with no picture: one centred column instead of an empty left side */
+.project--text { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.project--text .project__body { max-width: 62ch; }
+.project--text .project__body ul { list-style: none; padding: 0; }
+.personal-head { text-align: center; }
+.personal-head > * { margin-left: auto; margin-right: auto; }
 .video { position: relative; display: block; border-radius: var(--radius); overflow: hidden; }
 .video img { aspect-ratio: 16 / 9 !important; border: 0 !important; border-radius: 0 !important; transition: transform 0.3s; }
 .video:hover img { transform: scale(1.03); }
@@ -567,7 +576,7 @@ img, svg.art {                       /* not draggable or selectable */
 
 @media (max-width: 760px) {
   .project { grid-template-columns: 1fr; }
-  .project--text .project__body { grid-column: auto; }
+  .project--text .project__body { max-width: none; }
 }
 
 /* 10. Utilities ------------------------------------------------------------ */
