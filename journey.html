@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Journey | Ali Suleymanzade</title>
+  <meta name="description" content="Ali's path into computer science, drawn as a graph you explore with breadth-first or depth-first search.">
+  <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/journey.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main>
+    <section class="page-head container">
+      <h1>My journey, as a graph</h1>
+      <p>
+        Algorithms are my favourite part of CS, so here is my path drawn as a graph.
+        Explore it the way a search algorithm would. Press <strong>Next step</strong> to run
+        breadth-first or depth-first search, or click any outlined node to visit it yourself.
+      </p>
+    </section>
+
+    <section class="container journey">
+      <div>
+        <div class="controls">
+          <fieldset class="modes" aria-label="Search mode" style="margin:0">
+            <label><input type="radio" name="mode" value="bfs" checked> Breadth-first</label>
+            <label><input type="radio" name="mode" value="dfs"> Depth-first</label>
+          </fieldset>
+          <button type="button" class="btn btn--primary" id="next-step">Next step</button>
+          <button type="button" class="link-btn" id="reset">Start over</button>
+        </div>
+
+        <p class="scroll-hint">Swipe sideways to see the whole graph.</p>
+        <div class="graph-wrap">
+          <svg id="graph" role="group" aria-label="Milestone graph"></svg>
+        </div>
+        <div class="legend" aria-hidden="true">
+          <span class="lg-visited">Visited (numbered in order)</span>
+          <span>Reachable now</span>
+          <span class="lg-hidden">Not reached yet</span>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div>
+          <p class="progress" id="progress" aria-live="polite"></p>
+          <div class="progress__track"><div class="progress__bar" id="progress-bar"></div></div>
+        </div>
+
+        <article class="panel" id="node-panel" aria-live="polite"></article>
+
+        <div class="frontier">
+          <h3 id="frontier-label"></h3>
+          <ol id="frontier"></ol>
+        </div>
+
+        <p class="done" id="visit-order" hidden></p>
+      </aside>
+    </section>
+
+    <section class="section container plain">
+      <details>
+        <summary>Read it as a plain list instead</summary>
+        <ul id="plain-list"></ul>
+      </details>
+      <noscript><p>This page needs JavaScript. The same information is on the <a href="about.html">About page</a>.</p></noscript>
+    </section>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="js/layout.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/journey-data.js"></script>
+  <script src="js/journey.js"></script>
+</body>
+</html>

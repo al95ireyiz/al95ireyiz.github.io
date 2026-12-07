@@ -25,7 +25,7 @@ const PAGES = [
   { href: "index.html", label: "Home" },
   { href: "about.html", label: "About" },
   { href: "projects.html", label: "Projects" },
-  { href: "contest.html", label: "Contest" },
+  { href: "journey.html", label: "Journey" },
 ];
 
 function currentPage() {

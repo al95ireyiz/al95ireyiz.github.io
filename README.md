@@ -13,34 +13,35 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 | Home | `index.html` | Profile photo and a short intro |
 | About | `about.html` | Education, activities, skills |
 | Projects | `projects.html` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
-| Contest | `contest.html` | My About page as a programming contest: an interactive, gamified resume (bonus) |
+| Journey | `journey.html` | My path as a graph explored with BFS/DFS: an interactive, gamified resume (bonus) |
 
 ## Structure
 
 ```
 .
-├── index.html, about.html, projects.html, contest.html
+├── index.html, about.html, projects.html, journey.html
 ├── css/
 │   ├── style.css      # global styles (nav, footer, layout, page sections)
-│   └── contest.css    # styles used only by contest.html
+│   └── journey.css    # styles used only by journey.html
 ├── js/
 │   ├── layout.js      # injects the shared nav bar + footer into every page
 │   ├── main.js        # mobile menu toggle, footer year
-│   ├── contest-data.js # problems = the text content of the contest page
-│   └── contest.js     # judge, unlocking, scoring and the SVG rating graph
+│   ├── journey-data.js # nodes, edges and text of the journey graph
+│   └── journey.js     # BFS/DFS exploration and SVG drawing
 └── assets/images/     # photos, screenshots, favicon
 ```
 
 The nav bar and footer are defined once in `js/layout.js`, so changing a link there updates every page.
 
-## The contest page
+## The journey page
 
-The About page can also be played as a programming contest. Each "problem" tells one part of my
-story (how I started, olympiads, losing and improving, teaching, university plans). Picking the
-right answer goes through a fake judge ("Running on test 3…") and returns **Accepted**, which
-unlocks the next problem. Each verdict changes the reader's rating, and that rating is drawn live on an
-SVG graph with rank bands, next to a submissions table. Problem C always fails on the first
-try. That's on purpose, because the story is about losing and coming back.
+My path into computer science is drawn as a graph: each milestone is a node, connected to the
+ones it led to. Visitors explore it like a search algorithm. **Next step** runs breadth-first
+search (a queue) or depth-first search (a stack), and the page shows the current queue or stack.
+Visitors can also click any reachable node to visit it themselves. Each visited node opens that
+part of my story and is numbered in visiting order, and the edges used are highlighted. Switching
+between BFS and DFS shows how the two algorithms visit the same graph in different orders.
+A plain-list version is available too.
 
 ## Running locally
 
