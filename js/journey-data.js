@@ -58,10 +58,10 @@ const NODES = [
   },
   {
     id: "icpc", sticker: "balloons", label: ["ICPC"], x: 230, y: 520,
-    title: "ICPC semifinals",
+    title: "ICPC: on to the semifinals",
     when: "Autumn 2026",
     text: [
-      "I'm now an ICPC semifinals participant at ADA University.",
+      "I compete in the ICPC for ADA University and have qualified for the semifinals, which take place next year.",
       "2026 ICPC Azerbaijan Qualification: Highest Honor, and a Second Award with my team. 2026 ICPC Azerbaijan Regional Contest: Second Award.",
     ],
   },
