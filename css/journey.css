@@ -1,70 +1,32 @@
 /* ==========================================================================
-   journey.css — styles only for journey.html (graph-search journey map)
+   journey.css — styles only for journey.html (scroll-driven graph tour)
    ========================================================================== */
 
-.journey {
-  display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
-  gap: 2rem;
-  align-items: start;
-}
-@media (max-width: 860px) { .journey { grid-template-columns: minmax(0, 1fr); } }
+/* The tall section creates the scroll distance; the stage stays pinned inside it */
+.tour { position: relative; }
 
-/* Controls */
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  margin-bottom: 1rem;
+.stage {
+  position: sticky;
+  top: 60px;                         /* below the sticky nav bar */
+  height: calc(100vh - 60px);
+  height: calc(100svh - 60px);
+  overflow: hidden;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
 }
-.modes {
-  display: inline-flex;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: 3px;
-}
-.modes label {
-  padding: 0.35rem 0.9rem;
-  border-radius: 999px;
-  font-size: 0.92rem;
-  font-weight: 500;
-  color: var(--ink-soft);
-  cursor: pointer;
-}
-.modes input { position: absolute; opacity: 0; pointer-events: none; }
-.modes label:has(input:checked) { background: var(--ink); color: var(--bg); }
-.modes label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.link-btn {
-  background: none;
-  border: 0;
-  padding: 0;
-  font: inherit;
-  font-size: 0.92rem;
-  color: var(--ink-soft);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
+#graph { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 
 /* Graph */
-.graph-wrap {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  overflow-x: auto;
-}
-#graph { display: block; width: 100%; min-width: 560px; height: auto; }
-
 .edge { stroke: var(--line); stroke-width: 2; }
-.edge--used { stroke: var(--accent); stroke-width: 3; }
+.trace { stroke: var(--accent); stroke-width: 3; stroke-linecap: round; }
 
-.node circle { stroke-width: 2; transition: fill 0.2s, stroke 0.2s; }
-.node__mark { font-size: 15px; font-weight: 600; pointer-events: none; }
+.node { cursor: pointer; }
+.node circle { stroke-width: 2; }
+.node__mark { font-size: 14px; font-weight: 600; pointer-events: none; fill: var(--accent-ink); }
 .node__label {
-  font-size: 14px;
+  font-size: 13px;
   fill: var(--ink);
   pointer-events: none;
   paint-order: stroke;
@@ -73,87 +35,100 @@
   stroke-linejoin: round;
 }
 
-.node--hidden circle { fill: var(--bg); stroke: var(--line); stroke-dasharray: 4 4; }
-
-.node--frontier { cursor: pointer; }
-.node--frontier circle { fill: var(--bg); stroke: var(--accent); }
-.node--frontier .node__mark { fill: var(--accent); }
-.node--frontier:hover circle { fill: color-mix(in srgb, var(--accent) 12%, var(--bg)); }
-
-.node--visited { cursor: pointer; }
+.node--future circle { fill: var(--surface); stroke: var(--line); stroke-dasharray: 4 4; }
+.node--future .node__label { fill: var(--ink-soft); }
 .node--visited circle { fill: var(--accent); stroke: var(--accent); }
-.node--visited .node__mark { fill: var(--accent-ink); }
-
 .node--current circle { fill: var(--accent); stroke: var(--ink); stroke-width: 4; }
-.node--current .node__mark { fill: var(--accent-ink); }
 .node--current .node__label { font-weight: 600; }
 
-.node:focus-visible { outline: none; }
-.node:focus-visible circle { stroke: var(--ink); stroke-width: 4; }
-
-/* Side column */
-.side { display: grid; gap: 1.25rem; }
-
-.panel {
+/* Story card */
+.card-story {
+  position: absolute;
+  top: 50%;
+  right: max(1.25rem, calc((100% - var(--max)) / 2));
+  transform: translateY(-50%);
+  width: min(400px, 42%);
+  padding: 1.6rem 1.7rem;
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: var(--radius);
-  padding: 1.4rem;
-  min-height: 210px;
 }
-.panel h2 { font-size: 1.35rem; }
-.panel p { color: var(--ink-soft); }
-.panel p:last-child { margin-bottom: 0; }
-.panel__when { font-size: 0.88rem; margin-bottom: 0.3rem; }
+.card-story h2 { font-size: 1.45rem; margin-bottom: 0.35rem; }
+.card-story p { color: var(--ink-soft); }
+.card-story p:last-child { margin-bottom: 0; }
+.card__step { font-size: 0.85rem; margin-bottom: 0.4rem; }
+.card__when { font-size: 0.92rem; font-weight: 500; color: var(--ink) !important; }
 
-.progress { font-size: 0.92rem; color: var(--ink-soft); }
-.progress__track {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--line);
-  overflow: hidden;
-  margin-top: 0.4rem;
-}
-.progress__bar { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
-
-.frontier h3 { font-size: 0.95rem; font-weight: 600; margin-bottom: 0.5rem; }
-.frontier ol {
-  list-style: none;
+/* Overlays: mode switch, counter, hint */
+.stage__top {
+  position: absolute;
+  top: 1rem;
+  left: max(1.25rem, calc((100% - var(--max)) / 2));
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
+  align-items: center;
+  gap: 0.75rem;
 }
-.frontier li {
-  font-size: 0.85rem;
-  padding: 0.25rem 0.65rem;
+.modes {
+  display: inline-flex;
   border: 1px solid var(--line);
-  border-radius: 6px;
+  border-radius: 999px;
+  padding: 3px;
+  margin: 0;
+  background: var(--bg);
 }
-.frontier li.is-next { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-.frontier li.is-empty { color: var(--ink-soft); border-style: dashed; }
+.modes label {
+  padding: 0.3rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.modes input { position: absolute; opacity: 0; pointer-events: none; }
+.modes label:has(input:checked) { background: var(--ink); color: var(--bg); }
+.modes label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.done {
-  padding: 1rem 1.2rem;
-  border-left: 3px solid var(--accent);
-  background: var(--surface);
-  border-radius: 4px;
-  font-size: 0.95rem;
+.counter {
+  position: absolute;
+  bottom: 1rem;
+  left: max(1.25rem, calc((100% - var(--max)) / 2));
+  font-size: 0.9rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.7rem;
+}
+.scroll-hint {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.2rem 0.8rem;
 }
 
-.legend { display: flex; flex-wrap: wrap; gap: 1rem; font-size: 0.85rem; color: var(--ink-soft); margin-top: 0.75rem; }
-.legend span::before {
-  content: "";
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  margin-right: 0.4rem;
-  vertical-align: -1px;
-  border: 2px solid var(--accent);
+@media (max-width: 700px) {
+  .card-story {
+    top: auto;
+    bottom: 3rem;
+    left: 1rem;
+    right: 1rem;
+    width: auto;
+    transform: none;
+    padding: 1.2rem 1.3rem;
+  }
+  .card-story h2 { font-size: 1.2rem; }
+  .card-story p { font-size: 0.97rem; }
+  .scroll-hint { left: auto; right: 1.25rem; transform: none; }
 }
-.legend .lg-visited::before { background: var(--accent); }
-.legend .lg-hidden::before { border: 2px dashed var(--line); }
 
 /* Plain list */
 .plain summary { cursor: pointer; font-weight: 600; }
@@ -161,10 +136,3 @@
 .plain li { margin-bottom: 0.75rem; color: var(--ink-soft); }
 .plain li strong { color: var(--ink); }
 
-@media (prefers-reduced-motion: reduce) {
-  .node circle, .progress__bar { transition: none; }
-}
-
-/* On narrow screens the graph keeps a readable size and scrolls sideways */
-.scroll-hint { display: none; font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 0.5rem; }
-@media (max-width: 640px) { .scroll-hint { display: block; } }

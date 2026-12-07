@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Journey | Ali Suleymanzade</title>
-  <meta name="description" content="Ali's path into computer science, drawn as a graph you explore with breadth-first or depth-first search.">
+  <meta name="description" content="Ali's path into computer science: a scroll-driven tour through a graph of milestones.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,48 +20,27 @@
       <h1>My journey, as a graph</h1>
       <p>
         Algorithms are my favourite part of CS, so here is my path drawn as a graph.
-        Explore it the way a search algorithm would. Press <strong>Next step</strong> to run
-        breadth-first or depth-first search, or click any outlined node to visit it yourself.
+        Scroll down and the view travels through it node by node, in the order a
+        breadth-first or depth-first search would visit them.
       </p>
     </section>
 
-    <section class="container journey">
-      <div>
-        <div class="controls">
-          <fieldset class="modes" aria-label="Search mode" style="margin:0">
+    <section class="tour" id="tour">
+      <div class="stage" id="stage">
+        <svg id="graph" role="img" aria-label="Graph of milestones, explored as you scroll"></svg>
+
+        <div class="stage__top">
+          <fieldset class="modes" aria-label="Search order">
             <label><input type="radio" name="mode" value="bfs" checked> Breadth-first</label>
             <label><input type="radio" name="mode" value="dfs"> Depth-first</label>
           </fieldset>
-          <button type="button" class="btn btn--primary" id="next-step">Next step</button>
-          <button type="button" class="link-btn" id="reset">Start over</button>
         </div>
 
-        <p class="scroll-hint">Swipe sideways to see the whole graph.</p>
-        <div class="graph-wrap">
-          <svg id="graph" role="group" aria-label="Milestone graph"></svg>
-        </div>
-        <div class="legend" aria-hidden="true">
-          <span class="lg-visited">Visited (numbered in order)</span>
-          <span>Reachable now</span>
-          <span class="lg-hidden">Not reached yet</span>
-        </div>
+        <article class="card-story" id="node-card" aria-live="polite"></article>
+
+        <p class="counter" id="counter" aria-hidden="true"></p>
+        <p class="scroll-hint" id="scroll-hint">Scroll to continue ↓</p>
       </div>
-
-      <aside class="side">
-        <div>
-          <p class="progress" id="progress" aria-live="polite"></p>
-          <div class="progress__track"><div class="progress__bar" id="progress-bar"></div></div>
-        </div>
-
-        <article class="panel" id="node-panel" aria-live="polite"></article>
-
-        <div class="frontier">
-          <h3 id="frontier-label"></h3>
-          <ol id="frontier"></ol>
-        </div>
-
-        <p class="done" id="visit-order" hidden></p>
-      </aside>
     </section>
 
     <section class="section container plain">

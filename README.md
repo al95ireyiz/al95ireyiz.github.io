@@ -13,7 +13,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 | Home | `index.html` | Profile photo and a short intro |
 | About | `about.html` | Education, activities, skills |
 | Projects | `projects.html` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
-| Journey | `journey.html` | My path as a graph explored with BFS/DFS: an interactive, gamified resume (bonus) |
+| Journey | `journey.html` | My path as a graph, toured by scrolling in BFS/DFS order: an interactive resume (bonus) |
 
 ## Structure
 
@@ -27,7 +27,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 │   ├── layout.js      # injects the shared nav bar + footer into every page
 │   ├── main.js        # mobile menu toggle, footer year
 │   ├── journey-data.js # nodes, edges and text of the journey graph
-│   └── journey.js     # BFS/DFS exploration and SVG drawing
+│   └── journey.js     # BFS/DFS order, scroll-driven camera and SVG drawing
 └── assets/images/     # photos, screenshots, favicon
 ```
 
@@ -36,12 +36,12 @@ The nav bar and footer are defined once in `js/layout.js`, so changing a link th
 ## The journey page
 
 My path into computer science is drawn as a graph: each milestone is a node, connected to the
-ones it led to. Visitors explore it like a search algorithm. **Next step** runs breadth-first
-search (a queue) or depth-first search (a stack), and the page shows the current queue or stack.
-Visitors can also click any reachable node to visit it themselves. Each visited node opens that
-part of my story and is numbered in visiting order, and the edges used are highlighted. Switching
-between BFS and DFS shows how the two algorithms visit the same graph in different orders.
-A plain-list version is available too.
+ones it led to. The page is a scroll-driven tour. The graph stays pinned on screen, and as you
+scroll, a "camera" (the SVG viewBox) glides from one milestone to the next, pulling back
+mid-move to show the whole graph. The edge used to reach each node draws itself, and the
+milestone's story fades in beside it. The visiting order comes from a real breadth-first or
+depth-first search from the first node, and a switch lets you compare the two orders.
+Clicking a node scrolls to it, and a plain-list version is available too.
 
 ## Running locally
 
