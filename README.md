@@ -63,6 +63,10 @@ old `.html` addresses redirect to the new ones, so older links keep working.
   The numbers in the HTML are a fallback snapshot.
 - **Printable résumé.** `resume.html` prints as a single A4 page.
 - **Images** can't be dragged out or saved with right-click (screenshots are still possible).
+- **404 page.** `404.html` shows the journey robot, lost, with links back home (GitHub Pages uses
+  it for any address that doesn't exist).
+- **Icons, sitemap.** Home-screen icons and `site.webmanifest` for phones, plus `sitemap.xml` and
+  `robots.txt` so search engines find every page.
 - **Respects reduced motion.** With "reduce motion" turned on, animations and transitions are switched off.
 
 ## The journey page

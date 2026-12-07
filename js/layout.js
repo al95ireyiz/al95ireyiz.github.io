@@ -36,7 +36,7 @@ const PAGES = [
   { href: "journey/", label: "Journey" },
   { href: "resume/", label: "Résumé" },
 ];
-const ROOT = "../";   // every page is one folder deep
+const ROOT = window.SITE_ROOT || "../";   // every page is one folder deep (404.html sets "/")
 
 function currentPage() {
   const parts = location.pathname.split("/").filter(Boolean);
