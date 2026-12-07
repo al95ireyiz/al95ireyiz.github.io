@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Journey | Ali Suleymanzade</title>
-  <meta name="description" content="Ali's path into computer science, told as a side-scrolling run through each milestone.">
+  <meta name="description" content="Ali's path into computer science, told as a robot running through a graph of milestones.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,9 +19,10 @@
     <section class="page-head container">
       <h1>My journey</h1>
       <p>
-        My path so far, one milestone per screen. Scroll down and the little robot runs
-        along the track to the next milestone. You can also click a numbered pad on the
-        track to jump there.
+        My path so far, drawn as a graph where every milestone fills the screen. Scroll down
+        and the little robot runs along the edges to the next milestone, climbing back up
+        when the next one is on another branch. The map in the corner shows where it is,
+        and you can click a numbered pad to jump there.
       </p>
     </section>
 
@@ -29,7 +30,7 @@
       <div class="stage" id="stage">
         <div class="far" id="far" aria-hidden="true"></div>
         <div class="world" id="world">
-          <div class="track" id="track"></div>
+          <svg class="routes" id="routes" aria-hidden="true"></svg>
         </div>
         <div class="runner" id="runner" aria-hidden="true">
           <svg viewBox="0 0 60 80">
@@ -51,6 +52,7 @@
         </div>
         <p class="counter" id="counter" aria-hidden="true"></p>
         <p class="scroll-hint" id="scroll-hint">Scroll to run ↓</p>
+        <svg class="overview" id="overview" aria-hidden="true"></svg>
       </div>
     </section>
 

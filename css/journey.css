@@ -26,26 +26,24 @@
   pointer-events: none;
 }
 
-/* The world: all panels side by side, slid sideways by journey.js */
+/* The world: the whole graph, one screen-sized cell per milestone; journey.js moves it */
 .world {
   position: absolute;
-  inset: 0 auto 0 0;
-  display: flex;
+  left: 0;
+  top: 0;
   will-change: transform;
 }
 
 .panel {
-  position: relative;
-  flex: none;
-  height: 100%;
+  position: absolute;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
-  gap: 2rem;
-  padding: 2rem max(20px, calc((100vw - var(--max)) / 2)) calc(var(--ground) + var(--bot) + 1.5rem);
-  background: hsl(var(--h) 75% 96% / 0.75);
+  column-gap: 6rem;
+  padding: 3.5rem max(20px, calc((var(--cell-w) - var(--max)) / 2)) calc(var(--ground) + var(--bot) + 1rem);
+  background: hsl(var(--h) 75% 96% / 0.8);
+  border-radius: 28px;
 }
-.panel + .panel { box-shadow: inset 1px 0 0 hsl(var(--h) 40% 88%); }
 
 .panel__text { max-width: 30rem; }
 .panel__text h2 { font-size: clamp(1.6rem, 3.2vw, 2.5rem); letter-spacing: -0.03em; margin-bottom: 0.4rem; }
@@ -53,7 +51,7 @@
 .panel__step { font-size: 0.9rem; margin-bottom: 0.5rem; }
 .panel__when { font-weight: 500; color: var(--ink) !important; }
 
-.panel__art { justify-self: center; width: min(46vh, 34vw, 400px); aspect-ratio: 1; }
+.panel__art { justify-self: center; width: min(44vh, 32vw, 380px); aspect-ratio: 1; }
 .panel__art .art, .panel__art img {
   width: 100%;
   height: 100%;
@@ -63,31 +61,25 @@
   box-shadow: 0 0 0 6px var(--bg), 0 24px 60px rgb(15 23 42 / 0.14);
 }
 
-/* Ground track with a pad for each milestone */
-.track {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: var(--ground);
-  background: var(--bg);
-  border-top: 3px solid var(--ink);
-  background-image: repeating-linear-gradient(90deg, var(--line) 0 18px, transparent 18px 44px);
-  background-size: 100% 3px;
-  background-position: 0 14px;
-  background-repeat: no-repeat;
-}
+/* Edges: tracks along the ground, ladders between rows */
+.routes { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.routes path { fill: none; stroke-linecap: round; transition: stroke 0.4s; }
+.routes .track { stroke: var(--line); stroke-width: 6; }
+.routes .rails { stroke: var(--line); stroke-width: 4; }
+.routes .rungs { stroke: var(--line); stroke-width: 18; stroke-dasharray: 4 14; stroke-linecap: butt; }
+.routes .is-done .track, .routes .is-done .rails, .routes .is-done .rungs { stroke: var(--accent); }
 
+/* A numbered pad where each milestone's route ends */
 .pad {
   position: absolute;
-  top: -3px;
-  transform: translateX(-50%);
-  width: 76px;
+  transform: translate(-50%, -3px);
+  width: 84px;
   height: 46px;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
+  z-index: 2;
 }
 .pad::before {                     /* the slab the robot stands on */
   content: "";
@@ -95,9 +87,9 @@
   left: 0;
   right: 0;
   top: 0;
-  height: 9px;
+  height: 10px;
   border-radius: 0 0 6px 6px;
-  background: var(--line);
+  background: var(--ink-soft);
   transition: background 0.3s;
 }
 .pad span {
@@ -111,7 +103,7 @@
   font-size: 0.85rem;
   font-weight: 600;
   color: var(--ink-soft);
-  background: var(--surface);
+  background: var(--bg);
   border: 1px solid var(--line);
   transition: background 0.3s, color 0.3s;
 }
@@ -121,6 +113,25 @@
 .pad:hover span { color: var(--ink); }
 .pad:focus-visible { outline: none; }
 .pad:focus-visible span { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Overview map of the whole graph */
+.overview {
+  position: absolute;
+  right: max(20px, calc((100% - var(--max)) / 2));
+  bottom: 1rem;
+  height: 120px;
+  max-width: 170px;
+  padding: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  z-index: 4;
+}
+.overview polyline { fill: none; stroke: var(--line); stroke-width: 0.07; stroke-linejoin: round; }
+.overview polyline.is-done { stroke: var(--accent); }
+.overview circle { fill: var(--line); }
+.overview circle.is-done { fill: var(--accent); }
+.overview .me { fill: #ff6b6b; stroke: var(--bg); stroke-width: 0.06; }
 
 /* The robot: fixed in the middle of the screen, standing on the track */
 .runner {
@@ -144,10 +155,16 @@
 .runner.is-running .leg-a, .runner.is-running .arm-b { animation: limb 0.36s ease-in-out infinite alternate; }
 .runner.is-running .leg-b, .runner.is-running .arm-a { animation: limb 0.36s ease-in-out infinite alternate-reverse; }
 .runner.is-running .bot { animation: bob 0.18s ease-in-out infinite alternate; }
-.runner:not(.is-running) .bot { animation: idle 2.4s ease-in-out infinite; }
+.runner:not(.is-running):not(.is-climbing) .bot { animation: idle 2.4s ease-in-out infinite; }
 .runner .antenna { animation: st-blink 1.4s steps(1) infinite; }
 
 @keyframes limb { from { transform: rotate(35deg); } to { transform: rotate(-35deg); } }
+.runner.is-climbing .arm-a { animation: climb 0.3s ease-in-out infinite alternate; }
+.runner.is-climbing .arm-b { animation: climb 0.3s ease-in-out infinite alternate-reverse; }
+.runner.is-climbing .leg-a { animation: step 0.3s ease-in-out infinite alternate; }
+.runner.is-climbing .leg-b { animation: step 0.3s ease-in-out infinite alternate-reverse; }
+@keyframes climb { from { transform: rotate(160deg); } to { transform: rotate(200deg); } }
+@keyframes step { from { transform: translateY(-5px); } to { transform: none; } }
 @keyframes bob { to { transform: translateY(-4px) rotate(4deg); } }
 @keyframes idle { 50% { transform: translateY(-1.5px); } }
 
@@ -174,7 +191,6 @@
 @media (prefers-color-scheme: dark) {
   .far { background-image: radial-gradient(circle, rgb(255 255 255 / 0.07) 1.5px, transparent 1.6px); }
   .panel { background: hsl(var(--h) 35% 15% / 0.55); }
-  .panel + .panel { box-shadow: inset 1px 0 0 hsl(var(--h) 25% 22%); }
   .panel__art .art { box-shadow: 0 0 0 6px var(--bg), 0 24px 60px rgb(0 0 0 / 0.4); }
 }
 
@@ -185,8 +201,10 @@
     grid-template-rows: auto 1fr;
     align-items: start;
     gap: 1rem;
-    padding: 3.5rem 16px calc(var(--ground) + var(--bot) + 0.75rem);
+    padding: 3.5rem 16px calc(var(--ground) + var(--bot) + 0.75rem) 34px;
+    border-radius: 20px;
   }
+  .overview { right: 12px; height: 96px; max-width: 110px; padding: 6px; }
   .panel__art { grid-row: 1; width: min(42vw, 22vh); }
   .panel__text { overflow: hidden; }
   .panel__text h2 { font-size: 1.35rem; }
