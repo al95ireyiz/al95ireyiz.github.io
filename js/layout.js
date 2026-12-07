@@ -11,8 +11,8 @@ const SITE = {
   // Where people can reach me (shown in the footer). No email, to avoid spam.
   contact: { label: "GitHub", url: "https://github.com/al95ireyiz" },
   links: [
-    // Optional extra icons. Delete any you don't use (no email: avoid spam).
-    // { label: "LinkedIn", url: "https://www.linkedin.com/in/YOUR_PROFILE", icon: "linkedin" },
+    // Extra footer icons (no email: avoid spam).
+    { label: "LinkedIn", url: "https://www.linkedin.com/in/al95ireyiz", icon: "linkedin" },
   ],
 };
 
@@ -82,7 +82,8 @@ function renderFooter() {
     <div class="footer container">
       <p>&copy; <span id="year"></span> ${SITE.name}</p>
       <p class="footer__contact">Want to get in touch? Find me on
-        <a href="${SITE.contact.url}" target="_blank" rel="noopener">${SITE.contact.label}</a>.</p>
+        <a href="${SITE.contact.url}" target="_blank" rel="noopener">${SITE.contact.label}</a>
+        or <a href="${SITE.links[0].url}" target="_blank" rel="noopener">${SITE.links[0].label}</a>.</p>
       <div class="footer__links">
         <a href="${SITE.repoUrl}" target="_blank" rel="noopener" aria-label="GitHub repository">${ICONS.github}</a>
         ${extra}

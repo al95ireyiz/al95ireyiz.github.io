@@ -30,6 +30,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 ├── js/
 │   ├── theme.js       # light/dark theme: follows the device, toggle remembers a choice
 │   ├── layout.js      # injects the shared nav bar + footer into every page
+│   ├── ratings.js     # live contest ratings (Codeforces, AtCoder, eolymp)
 │   ├── main.js        # menu, theme toggle, click-to-play videos, image protection, footer year
 │   ├── journey-data.js # nodes, edges and text of the journey graph
 │   ├── stickers.js    # animated SVG artwork for each milestone
@@ -57,6 +58,9 @@ old `.html` addresses redirect to the new ones, so older links keep working.
   project images that zoom.
 - **Link previews.** Open Graph tags give each page a title, description and preview image
   (`assets/images/og-image.jpg`, a screenshot of the Journey page) when the link is shared.
+- **Live contest ratings.** `js/ratings.js` loads my Codeforces, AtCoder and eolymp ratings from each
+  site's public API (AtCoder through the AtCoder Problems mirror) for the About page and the résumé.
+  The numbers in the HTML are a fallback snapshot.
 - **Printable résumé.** `resume.html` prints as a single A4 page.
 - **Images** can't be dragged out or saved with right-click (screenshots are still possible).
 - **Respects reduced motion.** With "reduce motion" turned on, animations and transitions are switched off.

@@ -396,6 +396,43 @@ img, svg.art {                       /* not draggable or selectable */
   .story-head__art:hover { transform: none; }
 }
 
+/* Contest rating cards (About page, filled live by js/ratings.js) */
+.section-note { color: var(--ink-soft); margin-top: -0.25rem; }
+.ratings {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1rem;
+}
+.rating-card { --rating-color: var(--accent); }
+.rating-card a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1.1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--rating-color);
+  border-radius: var(--radius);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.rating-card a:hover,
+.rating-card a:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 28px rgb(15 23 42 / 0.1); }
+.rating-card__site { font-weight: 600; color: var(--ink-soft); }
+.rating-card__num {
+  font-size: 2.4rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--rating-color);
+}
+.rating-card__title { font-weight: 600; }
+.rating-card__max { font-size: 0.9rem; color: var(--ink-soft); }
+[data-theme="dark"] .rating-card__num { color: color-mix(in srgb, var(--rating-color) 65%, white); }
+[data-theme="dark"] .rating-card a { border-top-color: color-mix(in srgb, var(--rating-color) 65%, white); }
+
 /* Lightbox for pictures (js/main.js) */
 .lightbox {
   border: 0;
