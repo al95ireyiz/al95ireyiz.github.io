@@ -20,8 +20,7 @@
       <h1>My journey, as a graph</h1>
       <p>
         Algorithms are my favourite part of CS, so here is my path drawn as a graph.
-        Scroll down and the view travels through it node by node, in the order a
-        breadth-first or depth-first search would visit them.
+        Scroll down and the view travels through it one milestone at a time.
       </p>
     </section>
 
@@ -29,12 +28,6 @@
       <div class="stage" id="stage">
         <svg id="graph" role="img" aria-label="Graph of milestones, explored as you scroll"></svg>
 
-        <div class="stage__top">
-          <fieldset class="modes" aria-label="Search order">
-            <label><input type="radio" name="mode" value="bfs" checked> Breadth-first</label>
-            <label><input type="radio" name="mode" value="dfs"> Depth-first</label>
-          </fieldset>
-        </div>
 
         <article class="card-story" id="node-card" aria-live="polite"></article>
 
@@ -57,6 +50,7 @@
   <script src="js/layout.js"></script>
   <script src="js/main.js"></script>
   <script src="js/journey-data.js"></script>
+  <script src="js/stickers.js"></script>
   <script src="js/journey.js"></script>
 </body>
 </html>

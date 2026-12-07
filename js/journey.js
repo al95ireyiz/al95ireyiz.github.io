@@ -2,9 +2,9 @@
  * journey.js — scroll-driven tour of my milestone graph.
  * Reads START, NODES and EDGES from journey-data.js.
  *
- * The visiting order comes from a breadth-first or depth-first search from START.
+ * The tour visits NODES in the order they are listed in journey-data.js.
  * Scrolling moves a "camera" (the SVG viewBox) from one node to the next in that
- * order, draws the edge that led there, and shows the node's story in a card.
+ * order, draws the edge that led there, and shows the node's story and sticker in a card.
  */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -24,32 +24,18 @@
   const lerp = (a, b, t) => a + (b - a) * t;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let mode = "bfs";
   let order = [];
   let parentOf = {};
 
-  // ---- Search order ---------------------------------------------------------
+  // ---- Visiting order -----------------------------------------------------
+  // Listed order; each node is reached from its first neighbour earlier in the list.
   function computeOrder() {
-    order = [];
+    order = NODES.map((n) => n.id);
     parentOf = {};
-    const seen = new Set([START]);
-    if (mode === "bfs") {
-      const queue = [START];
-      while (queue.length) {
-        const v = queue.shift();
-        order.push(v);
-        adj[v].forEach((nb) => {
-          if (!seen.has(nb)) { seen.add(nb); parentOf[nb] = v; queue.push(nb); }
-        });
-      }
-    } else {
-      (function dfs(v) {
-        order.push(v);
-        adj[v].forEach((nb) => {
-          if (!seen.has(nb)) { seen.add(nb); parentOf[nb] = v; dfs(nb); }
-        });
-      })(START);
-    }
+    order.forEach((id, k) => {
+      const earlier = adj[id].filter((nb) => order.indexOf(nb) < k);
+      if (earlier.length) parentOf[id] = earlier.sort((a, b) => order.indexOf(a) - order.indexOf(b))[0];
+    });
   }
 
   // ---- Build the drawing once ------------------------------------------------
@@ -162,6 +148,7 @@
       shownIndex = idx;
       const n = byId[order[idx]];
       card.innerHTML = `
+        ${stickerHTML(n.sticker)}
         <p class="card__step">Milestone ${idx + 1} of ${order.length}</p>
         <h2>${n.title}</h2>
         ${n.when ? `<p class="card__when">${n.when}</p>` : ""}
@@ -197,15 +184,6 @@
     scrollTo({ top: sectionTop + (k / (order.length - 1)) * total, behavior: reducedMotion ? "auto" : "smooth" });
   });
 
-  document.querySelectorAll("input[name=mode]").forEach((r) =>
-    r.addEventListener("change", () => {
-      mode = r.value;
-      computeOrder();
-      buildTraces();
-      shownIndex = -1;
-      update();
-    })
-  );
 
   // Plain-list version for anyone who prefers reading
   $("plain-list").innerHTML = NODES.map((n) =>
