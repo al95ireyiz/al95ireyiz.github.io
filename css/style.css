@@ -368,6 +368,25 @@ img, svg.art {                       /* not draggable or selectable */
 
 .skills { display: flex; flex-wrap: wrap; gap: 0.5rem; padding: 0; list-style: none; }
 
+/* "My skills" on the Home page: three groups, centred like the ratings above */
+.skills-board > h2 { text-align: center; }
+.skill-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+.skill-group {
+  padding: 1.4rem 1.25rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  text-align: center;
+}
+.skill-group h3 { margin: 0 0 0.9rem; font-size: 1.05rem; color: var(--accent); }
+.skill-group .skills { justify-content: center; }
+.skill-group .tag { font-size: 0.95rem; padding: 0.35rem 0.8rem; }
+.tag--strong { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+
 /* "How I got here": my ICPC certificates, framed like a photo on the right */
 .story-head { position: relative; --art: clamp(240px, 30vw, 380px); }
 .story-head > :not(.story-head__art) { position: relative; max-width: min(62ch, calc(100% - var(--art) - 3rem)); }
