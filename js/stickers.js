@@ -1,8 +1,10 @@
 /*
- * stickers.js — small animated SVG stickers, one per milestone.
- * Drawn in code (no downloaded GIFs). Animations live in css/journey.css (.st-* classes).
+ * stickers.js — animated SVG artwork, one per milestone, shown as a full-screen
+ * background scene behind the journey graph.
+ * Drawn in code (no downloaded GIFs). Animations live in css/journey.css
+ * (.st-* for the parts, .scene--* for the big movement across the screen).
  * A node in journey-data.js picks one with  sticker: "drone"  — or a path to your own
- * image/GIF, e.g.  sticker: "assets/images/stickers/me.gif".
+ * image/GIF, e.g.  sticker: "assets/images/me.gif".
  */
 const BG = '<circle cx="60" cy="60" r="56" fill="#e8edff"/>';
 
@@ -101,9 +103,25 @@ const STICKERS = {
     }).join("")}`,
 };
 
-function stickerHTML(name) {
+// How each scene moves across the screen
+const SCENE_MOTION = {
+  drone: "fly", plane: "fly",
+  medal: "swing",
+  cap: "rise",
+  verdict: "pulse",
+  globe: "drift", terminal: "drift", board: "drift", laptop: "drift", tests: "drift",
+};
+
+function sceneHTML(name) {
   if (!name) return "";
-  if (name.includes(".")) return `<div class="sticker"><img src="${name}" alt=""></div>`;
+  if (name.includes(".")) return `<div class="scene__art scene--drift"><img src="${name}" alt=""></div>`;
   const svg = STICKERS[name];
-  return svg ? `<div class="sticker" aria-hidden="true"><svg viewBox="0 0 120 120">${svg}</svg></div>` : "";
+  if (!svg) return "";
+  const art = svg.replace(BG, "");          // no background circle at full size
+  if (SCENE_MOTION[name] === "rise") {      // a few caps thrown up at different times
+    return [0, 1, 2].map((i) =>
+      `<div class="scene__art scene--rise scene--rise${i}"><svg class="art" viewBox="0 0 120 120">${art}</svg></div>`
+    ).join("");
+  }
+  return `<div class="scene__art scene--${SCENE_MOTION[name] || "drift"}"><svg class="art" viewBox="0 0 120 120">${art}</svg></div>`;
 }

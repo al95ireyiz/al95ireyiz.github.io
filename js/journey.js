@@ -4,7 +4,8 @@
  *
  * The tour visits NODES in the order they are listed in journey-data.js.
  * Scrolling moves a "camera" (the SVG viewBox) from one node to the next in that
- * order, draws the edge that led there, and shows the node's story and sticker in a card.
+ * order, draws the edge that led there, shows the node's story in a card, and fades
+ * in that milestone's full-screen animated scene behind the graph.
  */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -12,6 +13,7 @@
   const stage = $("stage");
   const svg = $("graph");
   const card = $("node-card");
+  const scenesEl = $("scenes");
   const counter = $("counter");
   const hint = $("scroll-hint");
 
@@ -65,6 +67,16 @@
       t.textContent = line;
     });
     nodeEls[n.id] = { g, mark };
+  });
+
+  // One full-screen scene per milestone, cross-faded by scroll position
+  const sceneEls = {};
+  NODES.forEach((n) => {
+    const d = document.createElement("div");
+    d.className = "scene";
+    d.innerHTML = sceneHTML(n.sticker);
+    scenesEl.appendChild(d);
+    sceneEls[n.id] = d;
   });
 
   function buildTraces() {
@@ -148,7 +160,6 @@
       shownIndex = idx;
       const n = byId[order[idx]];
       card.innerHTML = `
-        ${stickerHTML(n.sticker)}
         <p class="card__step">Milestone ${idx + 1} of ${order.length}</p>
         <h2>${n.title}</h2>
         ${n.when ? `<p class="card__when">${n.when}</p>` : ""}
@@ -157,6 +168,14 @@
     }
     const d = Math.abs(p - idx);
     card.style.opacity = reducedMotion ? 1 : clamp(1 - (d - 0.15) / 0.25, 0, 1);
+
+    // background scenes
+    order.forEach((id, k) => {
+      const dist = Math.abs(p - k);
+      const op = reducedMotion ? (k === idx ? 1 : 0) : clamp(1 - (dist - 0.1) / 0.4, 0, 1);
+      sceneEls[id].style.opacity = op;
+      sceneEls[id].classList.toggle("is-active", op > 0);
+    });
 
     counter.textContent = `${cur + 1} / ${order.length}`;
     hint.hidden = p > last - 0.05;
