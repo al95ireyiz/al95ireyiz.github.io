@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Journey | Ali Suleymanzade</title>
-  <meta name="description" content="Ali's path into computer science, told as a robot running through a graph of milestones.">
+  <meta name="description" content="Ali's path into computer science, explored by steering a robot through a graph of milestones.">
   <link rel="icon" href="assets/images/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -19,10 +19,10 @@
     <section class="page-head container">
       <h1>My journey</h1>
       <p>
-        My path so far, drawn as a graph where every milestone fills the screen. Scroll down
-        and the little robot runs along the edges to the next milestone, climbing back up
-        when the next one is on another branch. The map in the corner shows where it is,
-        and you can click a numbered pad to jump there.
+        My path so far, drawn as a graph where every milestone fills the screen. Steer the
+        little robot along the edges with W A S D or the arrow keys (or the buttons on screen)
+        and find all ten milestones. The map in the corner shows where you are. Click a
+        numbered pad and the robot walks there on its own.
       </p>
     </section>
 
@@ -50,8 +50,14 @@
             </g>
           </svg>
         </div>
-        <p class="counter" id="counter" aria-hidden="true"></p>
-        <p class="scroll-hint" id="scroll-hint">Scroll to run ↓</p>
+        <p class="counter" id="counter" aria-live="polite"></p>
+        <p class="hint" id="hint">Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or the arrow keys</p>
+        <div class="dpad" id="dpad">
+          <button type="button" data-dir="U" aria-label="Move up">↑</button>
+          <button type="button" data-dir="L" aria-label="Move left">←</button>
+          <button type="button" data-dir="D" aria-label="Move down">↓</button>
+          <button type="button" data-dir="R" aria-label="Move right">→</button>
+        </div>
         <svg class="overview" id="overview" aria-hidden="true"></svg>
       </div>
     </section>

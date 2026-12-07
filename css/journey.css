@@ -2,12 +2,9 @@
    journey.css — styles only for journey.html (side-scrolling run through milestones)
    ========================================================================== */
 
-/* The tall section creates the scroll distance; the stage stays pinned inside it */
-.tour { position: relative; }
-
+/* The game area: one full screen below the nav bar */
 .stage {
-  position: sticky;
-  top: 60px;                         /* below the sticky nav bar */
+  position: relative;
   height: calc(100vh - 60px);
   height: calc(100svh - 60px);
   overflow: hidden;
@@ -168,8 +165,8 @@
 @keyframes bob { to { transform: translateY(-4px) rotate(4deg); } }
 @keyframes idle { 50% { transform: translateY(-1.5px); } }
 
-/* Counter and hint */
-.counter, .scroll-hint {
+/* Counter, hint and on-screen controls */
+.counter, .hint {
   position: absolute;
   top: 1rem;
   margin: 0;
@@ -186,7 +183,50 @@
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.scroll-hint { right: max(20px, calc((100% - var(--max)) / 2)); }
+.hint { right: max(20px, calc((100% - var(--max)) / 2)); }
+.hint.is-done { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
+.hint kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  margin: 0 1px;
+  padding: 0 0.3em;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface);
+}
+
+.dpad {
+  position: absolute;
+  left: max(20px, calc((100% - var(--max)) / 2));
+  bottom: 1rem;
+  display: grid;
+  grid-template-columns: repeat(3, 40px);
+  grid-template-rows: repeat(2, 40px);
+  gap: 4px;
+  z-index: 4;
+}
+.dpad button {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 1.1rem;
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dpad button:active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.dpad [data-dir="U"] { grid-column: 2; grid-row: 1; }
+.dpad [data-dir="L"] { grid-column: 1; grid-row: 2; }
+.dpad [data-dir="D"] { grid-column: 2; grid-row: 2; }
+.dpad [data-dir="R"] { grid-column: 3; grid-row: 2; }
 
 @media (prefers-color-scheme: dark) {
   .far { background-image: radial-gradient(circle, rgb(255 255 255 / 0.07) 1.5px, transparent 1.6px); }
@@ -211,7 +251,8 @@
   .panel__text p { font-size: 0.95rem; margin-bottom: 0.55em; }
   .panel__step { display: none; }
   .counter { left: 16px; }
-  .scroll-hint { right: 16px; }
+  .hint { right: 16px; font-size: 0.8rem; }
+  .dpad { left: 12px; bottom: 10px; grid-template-columns: repeat(3, 38px); grid-template-rows: repeat(2, 38px); }
 }
 
 /* Part animations inside the artwork (js/stickers.js) */

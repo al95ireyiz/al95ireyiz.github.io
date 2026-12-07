@@ -13,7 +13,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 | Home | `index.html` | Profile photo and a short intro |
 | About | `about.html` | Education, activities, skills |
 | Projects | `projects.html` | Course projects (Project 1, Hour of Code, Robotics), this site, an online judge and a mobile data saver |
-| Journey | `journey.html` | A robot runs through the graph of my milestones, one full screen each: an interactive resume (bonus) |
+| Journey | `journey.html` | Steer a robot with W A S D through the graph of my milestones, one full screen each: an interactive resume (bonus) |
 
 ## Structure
 
@@ -28,7 +28,7 @@ It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHu
 │   ├── main.js        # mobile menu toggle, footer year
 │   ├── journey-data.js # nodes, edges and text of the journey graph
 │   ├── stickers.js    # animated SVG artwork for each milestone
-│   └── journey.js     # graph world, routes, the walking robot and the overview map
+│   └── journey.js     # graph world, W A S D movement on its routes, overview map
 └── assets/images/     # photos, screenshots, favicon
 ```
 
@@ -36,16 +36,16 @@ The nav bar and footer are defined once in `js/layout.js`, so changing a link th
 
 ## The journey page
 
-My path into computer science as a graph you travel through with a little robot. The graph
-(nodes and edges in `js/journey-data.js`) is blown up so that every milestone fills the whole
-screen: each node's x and y decide its row and column. Every edge becomes a route, a track
-along the parent's ground and then a ladder down into the child's screen. Scrolling walks the
-robot along the real tree path from one milestone to the next, so when the next milestone is
-on another branch it climbs back up and goes around, like the backtracking in a DFS. It runs
-on tracks, climbs ladders, turns around when you scroll back, and the camera follows it. An
-overview map in the corner shows the whole graph and where the robot is. Each milestone has an
-animated drawing made in code as SVG. Clicking a numbered pad jumps there, and a plain-list
-version is available too.
+My path into computer science as a small game. The graph of my milestones (nodes and edges in
+`js/journey-data.js`) is blown up so that every milestone fills the whole screen: each node's
+x and y decide its row and column. Every edge becomes a route, a track along the parent's
+ground and then a ladder down into the child's screen. You steer a little robot with W A S D
+or the arrow keys (or the on-screen buttons on a phone): it can only move along the routes,
+running on tracks and climbing ladders, and the camera follows it. Reaching a milestone's pad
+counts it as found, and the goal is to find all ten. An overview map in the corner shows the
+whole graph and where the robot is. Clicking a numbered pad makes the robot walk there by
+itself along the shortest route (Dijkstra). Each milestone has an animated drawing made in
+code as SVG, and a plain-list version is available too.
 
 ## Running locally
 
