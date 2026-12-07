@@ -7,7 +7,7 @@
  */
 const SITE = {
   name: "Ali Suleymanzade",
-  repoUrl: "https://github.com/YOUR_USERNAME/YOUR_REPO", // TODO(Ali): repository link
+  repoUrl: "https://github.com/al95ireyiz/al95ireyiz.github.io",
   links: [
     // Optional extra icons. Delete any you don't use (no email: avoid spam).
     // { label: "LinkedIn", url: "https://www.linkedin.com/in/YOUR_PROFILE", icon: "linkedin" },

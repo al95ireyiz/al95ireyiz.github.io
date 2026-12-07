@@ -3,7 +3,8 @@
 Personal portfolio of **Ali Suleymanzade**, a competitive programmer and informatics olympiad coach, built for **SITE 1101: Principles of Information Systems** (Fall 2026, Project 4).
 It's a static site built with plain HTML, CSS and JavaScript and hosted on GitHub Pages.
 
-**Live site:** https://YOUR_USERNAME.github.io/ <!-- TODO(Ali): update after enabling Pages -->
+**Live site:** https://al95ireyiz.github.io/  
+**Repository:** https://github.com/al95ireyiz/al95ireyiz.github.io
 
 ## Pages
 
