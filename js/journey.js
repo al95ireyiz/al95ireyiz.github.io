@@ -337,7 +337,8 @@
 
   // ---- Input ----------------------------------------------------------------------
   const KEYS = {
-    w: "U", arrowup: "U", s: "D", arrowdown: "D", a: "L", arrowleft: "L", d: "R", arrowright: "R",
+    // physical keys (e.code), so WASD works on any keyboard layout (on Azerbaijani, W types "ü")
+    KeyW: "U", ArrowUp: "U", KeyS: "D", ArrowDown: "D", KeyA: "L", ArrowLeft: "L", KeyD: "R", ArrowRight: "R",
     "pad-U": "U", "pad-D": "D", "pad-L": "L", "pad-R": "R",
   };
   let held = [];
@@ -377,13 +378,13 @@
   let lastPuff = 0;
 
   addEventListener("keydown", (e) => {
-    if (e.key === " " && !e.ctrlKey && !e.metaKey && stageInView()
+    if (e.code === "Space" && !e.ctrlKey && !e.metaKey && stageInView()
         && !(e.target.closest && e.target.closest("input, textarea, select, button, a, [contenteditable]"))) {
       e.preventDefault();                        // space jumps instead of scrolling the page
       jump();
       return;
     }
-    const k = e.key.toLowerCase();
+    const k = e.code;
     if (!(k in KEYS) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.target.closest && e.target.closest("input, textarea, select, [contenteditable]")) return;
     if (!stageInView()) return;
@@ -392,7 +393,7 @@
     stopTour();
     if (!held.includes(k)) held.push(k);
   });
-  addEventListener("keyup", (e) => { const k = e.key.toLowerCase(); held = held.filter((h) => h !== k); });
+  addEventListener("keyup", (e) => { const k = e.code; held = held.filter((h) => h !== k); });
   addEventListener("blur", () => { held = []; });
 
   document.querySelectorAll("#dpad button").forEach((btn) => {
